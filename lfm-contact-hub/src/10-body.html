@@ -1,0 +1,58 @@
+<div class="app">
+  <aside class="side">
+    <div class="side-brand">
+      <div class="brand-mark">LF</div>
+      <div class="brand-txt">
+        <div class="brand-name">Contact Hub</div>
+        <div class="brand-sub" id="brandSub">AutenTIC</div>
+      </div>
+    </div>
+    <div class="side-search">
+      <button class="btn block" id="openSpot" style="justify-content:space-between;color:var(--text-3);font-weight:550">
+        <span class="row" style="gap:7px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Buscar…
+        </span>
+        <span class="kbd" id="kbdHint">⌘K</span>
+      </button>
+    </div>
+    <nav class="side-nav" id="nav"></nav>
+    <div class="side-foot">
+      <button class="who" id="whoBtn">
+        <span class="avatar" id="whoAv">?</span>
+        <span style="min-width:0">
+          <span class="who-name trunc" id="whoName">Elegir usuario</span>
+          <span class="who-role" id="whoRole">sin sesión</span>
+        </span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-left:auto;color:var(--text-3)"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn ghost mobile-only" id="mobMenu" style="padding:6px" aria-label="Menú">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div style="min-width:0">
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="topbar-sub trunc" id="pageSub"></div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn ghost" id="spotBtn" aria-label="Buscar" style="padding:6px 8px">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="btn ghost" id="bellBtn" aria-label="Notificaciones" style="padding:6px 8px;position:relative">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+          <span id="bellDot" style="display:none;position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--hot);border:1.5px solid var(--surface)"></span>
+        </button>
+        <span id="syncDot" title="Estado de sincronización" class="chip neutral sm"><span class="dot"></span><span id="syncTxt">conectando</span></span>
+      </div>
+    </header>
+    <main class="content" id="view"><div class="stack"><div class="skel" style="height:78px"></div><div class="skel" style="height:220px"></div></div></main>
+  </div>
+</div>
+
+<nav class="bottomnav" id="bottomnav"></nav>
+<div class="toasts" id="toasts"></div>
+<div id="layer"></div>

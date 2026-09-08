@@ -1,0 +1,3067 @@
+<title>LFM Contact Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* ============================================================
+   LFM Contact Hub — AutenTIC
+   Tokens: light is the base; dark redefines only the tokens.
+   ============================================================ */
+:root{
+  --bg:#F5F6F8; --surface:#FFFFFF; --surface-2:#FAFBFC; --surface-3:#EFF1F4;
+  --line:#E2E6EC; --line-2:#D0D6DE;
+  --text:#0F1724; --text-2:#495468; --text-3:#7A8494;
+  --accent:#0E6F73; --accent-2:#0A5457; --accent-soft:#DFEFEF; --on-accent:#FFFFFF;
+  --hot:#C2410C;  --hot-soft:#FCEAE0;
+  --warn:#A85F06; --warn-soft:#FAF0DD;
+  --ok:#0F6E58;   --ok-soft:#DFF0EA;
+  --bad:#AB3A32;  --bad-soft:#FBE9E6;
+  --info:#2A57A5; --info-soft:#E6EDF9;
+  --neutral:#5B6678; --neutral-soft:#ECEEF2;
+  --shadow-1:0 1px 2px rgba(15,23,36,.05);
+  --shadow-2:0 1px 2px rgba(15,23,36,.05), 0 10px 26px -14px rgba(15,23,36,.22);
+  --shadow-3:0 24px 60px -20px rgba(15,23,36,.30), 0 2px 6px rgba(15,23,36,.06);
+  --r-sm:6px; --r:10px; --r-lg:14px; --r-xl:20px;
+  --sans:'Manrope',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sidebar:246px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A0D12; --surface:#11151C; --surface-2:#151A22; --surface-3:#1B212B;
+    --line:#232A35; --line-2:#333C4A;
+    --text:#E7EBF1; --text-2:#A4AEBE; --text-3:#77808F;
+    --accent:#43B3AE; --accent-2:#5FC9C4; --accent-soft:#0E2E2E; --on-accent:#04211F;
+    --hot:#F08A55;  --hot-soft:#331B10;
+    --warn:#D9A03F; --warn-soft:#2E2410;
+    --ok:#4FBF9C;   --ok-soft:#0D2A23;
+    --bad:#E8837A;  --bad-soft:#2E1613;
+    --info:#7FA6E8; --info-soft:#141F33;
+    --neutral:#939DAD; --neutral-soft:#1B212B;
+    --shadow-1:0 1px 2px rgba(0,0,0,.4);
+    --shadow-2:0 1px 2px rgba(0,0,0,.4), 0 10px 26px -14px rgba(0,0,0,.7);
+    --shadow-3:0 24px 60px -20px rgba(0,0,0,.75), 0 2px 6px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A0D12; --surface:#11151C; --surface-2:#151A22; --surface-3:#1B212B;
+  --line:#232A35; --line-2:#333C4A;
+  --text:#E7EBF1; --text-2:#A4AEBE; --text-3:#77808F;
+  --accent:#43B3AE; --accent-2:#5FC9C4; --accent-soft:#0E2E2E; --on-accent:#04211F;
+  --hot:#F08A55;  --hot-soft:#331B10;
+  --warn:#D9A03F; --warn-soft:#2E2410;
+  --ok:#4FBF9C;   --ok-soft:#0D2A23;
+  --bad:#E8837A;  --bad-soft:#2E1613;
+  --info:#7FA6E8; --info-soft:#141F33;
+  --neutral:#939DAD; --neutral-soft:#1B212B;
+  --shadow-1:0 1px 2px rgba(0,0,0,.4);
+  --shadow-2:0 1px 2px rgba(0,0,0,.4), 0 10px 26px -14px rgba(0,0,0,.7);
+  --shadow-3:0 24px 60px -20px rgba(0,0,0,.75), 0 2px 6px rgba(0,0,0,.4);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:var(--sans); font-size:14px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+h1,h2,h3,h4{margin:0; font-weight:700; letter-spacing:-.02em; text-wrap:balance}
+p{margin:0}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer; background:none; border:none; padding:0}
+a{color:var(--accent); text-decoration:none}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+::selection{background:var(--accent-soft); color:var(--text)}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+/* ---------- scrollbars ---------- */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px;border:3px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-track{background:transparent}
+
+/* ============================================================ SHELL */
+.app{display:grid; grid-template-columns:var(--sidebar) 1fr; min-height:100vh}
+
+.side{
+  background:var(--surface); border-right:1px solid var(--line);
+  display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow:hidden;
+}
+.side-brand{display:flex; align-items:center; gap:10px; padding:18px 16px 14px}
+.brand-mark{
+  width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--on-accent);
+  display:grid;place-items:center;font-weight:800;font-size:12px;letter-spacing:-.03em;flex:none;
+}
+.brand-txt{min-width:0}
+.brand-name{font-weight:800;font-size:14px;letter-spacing:-.03em;line-height:1.15}
+.brand-sub{font-size:11px;color:var(--text-3);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-search{margin:2px 12px 10px}
+.side-nav{padding:4px 10px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:1px}
+.nav-group{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);padding:14px 8px 6px}
+.nav-item{
+  display:flex; align-items:center; gap:10px; width:100%; padding:7px 9px; border-radius:8px;
+  color:var(--text-2); font-weight:600; font-size:13.5px; text-align:left; transition:background .12s,color .12s;
+}
+.nav-item:hover{background:var(--surface-3); color:var(--text)}
+.nav-item[aria-current="page"]{background:var(--accent-soft); color:var(--accent-2); }
+.nav-item svg{flex:none; opacity:.9}
+.nav-item > span:not(.nav-count){overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0}
+.nav-count{margin-left:auto; font-size:11px; font-weight:700; color:var(--text-3); font-variant-numeric:tabular-nums}
+.nav-item[aria-current="page"] .nav-count{color:var(--accent-2)}
+.side-foot{border-top:1px solid var(--line); padding:10px 12px}
+.who{display:flex; align-items:center; gap:9px; width:100%; padding:7px; border-radius:9px; text-align:left}
+.who:hover{background:var(--surface-3)}
+.who-name{font-weight:700; font-size:13px; line-height:1.2}
+.who-role{font-size:11px; color:var(--text-3); font-weight:500}
+
+.avatar{
+  width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;
+  font-size:10.5px;font-weight:800;letter-spacing:-.02em;color:#fff;
+}
+.avatar.lg{width:38px;height:38px;font-size:13px}
+.avatar.sm{width:20px;height:20px;font-size:9px}
+
+/* ============================================================ MAIN */
+.main{min-width:0; display:flex; flex-direction:column}
+.topbar{
+  position:sticky; top:0; z-index:30; background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:saturate(160%) blur(10px); border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:12px; padding:11px 22px; min-height:57px;
+}
+.topbar h1{font-size:16.5px; letter-spacing:-.03em}
+.topbar-sub{font-size:12px;color:var(--text-3);font-weight:500}
+.topbar-right{margin-left:auto; display:flex; align-items:center; gap:8px}
+.content{padding:20px 22px 72px; max-width:1440px; width:100%}
+.content.tight{max-width:1120px}
+
+/* ============================================================ ATOMS */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  padding:7px 13px; border-radius:9px; font-weight:650; font-size:13px;
+  border:1px solid var(--line-2); background:var(--surface); color:var(--text);
+  box-shadow:var(--shadow-1); transition:background .12s,border-color .12s,transform .08s;
+  white-space:nowrap;
+}
+.btn:hover{background:var(--surface-3)}
+.btn:active{transform:translateY(.5px)}
+.btn[disabled]{opacity:.45; pointer-events:none}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-2); border-color:var(--accent-2)}
+.btn.ghost{background:transparent; border-color:transparent; box-shadow:none; color:var(--text-2)}
+.btn.ghost:hover{background:var(--surface-3); color:var(--text)}
+.btn.danger{color:var(--bad); border-color:var(--line-2)}
+.btn.danger:hover{background:var(--bad-soft)}
+.btn.sm{padding:4.5px 9px; font-size:12px; border-radius:7px; gap:5px}
+.btn.lg{padding:11px 18px; font-size:14.5px; border-radius:11px}
+.btn.block{width:100%}
+.btn-row{display:flex; gap:8px; flex-wrap:wrap}
+
+.field{
+  width:100%; padding:8px 11px; border-radius:9px; border:1px solid var(--line-2);
+  background:var(--surface); color:var(--text); font-size:13.5px; transition:border-color .12s, box-shadow .12s;
+}
+.field:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.field::placeholder{color:var(--text-3)}
+textarea.field{resize:vertical; min-height:74px; line-height:1.55}
+select.field{appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--text-3) 50%),linear-gradient(135deg,var(--text-3) 50%,transparent 50%); background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-right:30px}
+label.lbl{display:block; font-size:11.5px; font-weight:700; color:var(--text-2); letter-spacing:.02em; margin-bottom:5px}
+.form-row{display:grid; gap:12px}
+.form-row.two{grid-template-columns:1fr 1fr}
+
+.search-wrap{position:relative; display:flex; align-items:center}
+.search-wrap svg{position:absolute; left:10px; color:var(--text-3); pointer-events:none}
+.search-wrap .field{padding-left:31px}
+.kbd{
+  font-family:var(--mono); font-size:10.5px; padding:2px 5px; border-radius:5px;
+  border:1px solid var(--line-2); background:var(--surface-3); color:var(--text-3); font-weight:600;
+}
+
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow-1)}
+.card-h{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line)}
+.card-h h3{font-size:14px; letter-spacing:-.02em}
+.card-h .card-sub{font-size:12px; color:var(--text-3); font-weight:500}
+.card-b{padding:16px}
+.card-h .btn{margin-left:auto}
+
+.chip{
+  display:inline-flex; align-items:center; gap:5px; padding:2.5px 8px; border-radius:100px;
+  font-size:11.5px; font-weight:700; letter-spacing:.01em; white-space:nowrap; border:1px solid transparent;
+}
+.chip .dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.chip.ok{background:var(--ok-soft); color:var(--ok)}
+.chip.warn{background:var(--warn-soft); color:var(--warn)}
+.chip.bad{background:var(--bad-soft); color:var(--bad)}
+.chip.info{background:var(--info-soft); color:var(--info)}
+.chip.hot{background:var(--hot-soft); color:var(--hot)}
+.chip.neutral{background:var(--neutral-soft); color:var(--neutral)}
+.chip.accent{background:var(--accent-soft); color:var(--accent-2)}
+.chip.outline{background:transparent; border-color:var(--line-2); color:var(--text-2)}
+.chip.sm{font-size:10.5px; padding:1.5px 6px}
+
+.pillbar{display:flex; gap:6px; flex-wrap:wrap}
+.pill{
+  padding:5px 11px; border-radius:100px; font-size:12.5px; font-weight:650;
+  border:1px solid var(--line-2); background:var(--surface); color:var(--text-2); transition:.12s;
+}
+.pill:hover{background:var(--surface-3); color:var(--text)}
+.pill[aria-pressed="true"]{background:var(--text); border-color:var(--text); color:var(--surface)}
+.pill .n{font-variant-numeric:tabular-nums; opacity:.65; margin-left:4px; font-weight:600}
+
+.score{
+  display:inline-flex; align-items:baseline; gap:1px; font-family:var(--mono);
+  font-weight:600; font-size:12.5px; font-variant-numeric:tabular-nums;
+}
+.prio-bar{width:3px; border-radius:2px; align-self:stretch; min-height:16px; flex:none}
+.prio-muy-alta{background:var(--hot)} .prio-alta{background:var(--warn)}
+.prio-media{background:var(--info)}  .prio-baja{background:var(--line-2)}
+
+.empty{padding:44px 20px; text-align:center; color:var(--text-3)}
+.empty h4{font-size:14px; color:var(--text-2); margin-bottom:4px}
+.empty p{font-size:13px; max-width:42ch; margin:0 auto}
+
+.grid{display:grid; gap:14px}
+.stack{display:flex; flex-direction:column; gap:14px}
+.row{display:flex; align-items:center; gap:10px}
+.muted{color:var(--text-3)}
+.dim{color:var(--text-2)}
+.tiny{font-size:11.5px}
+.eyebrow{font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--text-3)}
+.trunc{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+/* ============================================================ KPI */
+.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden}
+.kpi{background:var(--surface); padding:14px 16px 15px; display:flex; flex-direction:column; gap:3px}
+.kpi .k-label{font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3)}
+.kpi .k-val{font-size:27px; font-weight:800; letter-spacing:-.045em; line-height:1.05; font-variant-numeric:tabular-nums}
+.kpi .k-foot{font-size:11.5px; color:var(--text-3); font-weight:500}
+.kpi.accent .k-val{color:var(--accent-2)}
+
+/* ============================================================ TABLE */
+.tbl-wrap{overflow-x:auto; border-radius:var(--r-lg)}
+table.tbl{width:100%; border-collapse:separate; border-spacing:0; font-size:13px; min-width:900px}
+.tbl thead th{
+  position:sticky; top:0; z-index:2; background:var(--surface-2); text-align:left;
+  font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3);
+  padding:9px 12px; border-bottom:1px solid var(--line); white-space:nowrap; user-select:none;
+}
+.tbl thead th.sortable{cursor:pointer}
+.tbl thead th.sortable:hover{color:var(--text)}
+.tbl tbody td{padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:middle}
+.tbl tbody tr{cursor:pointer; transition:background .1s}
+.tbl tbody tr:hover{background:var(--surface-2)}
+.tbl tbody tr.sel{background:var(--accent-soft)}
+.tbl tbody tr:last-child td{border-bottom:none}
+.cell-name{font-weight:650; letter-spacing:-.01em}
+.cell-sub{font-size:11.5px; color:var(--text-3)}
+.col-check{width:34px}
+.tbl input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:pointer}
+
+/* ============================================================ DRAWER / MODAL */
+.scrim{position:fixed; inset:0; background:rgba(9,13,20,.44); z-index:100; opacity:0; animation:fade .16s forwards}
+@keyframes fade{to{opacity:1}}
+.drawer{
+  position:fixed; top:0; right:0; height:100vh; width:min(560px,100vw); z-index:101;
+  background:var(--surface); border-left:1px solid var(--line); box-shadow:var(--shadow-3);
+  display:flex; flex-direction:column; transform:translateX(14px); opacity:0; animation:slidein .18s forwards;
+}
+@keyframes slidein{to{transform:none;opacity:1}}
+.drawer-h{display:flex; align-items:flex-start; gap:12px; padding:16px 18px 14px; border-bottom:1px solid var(--line)}
+.drawer-b{overflow-y:auto; flex:1; padding:16px 18px 40px; display:flex; flex-direction:column; gap:16px}
+.drawer-f{border-top:1px solid var(--line); padding:11px 18px; display:flex; gap:8px; background:var(--surface-2)}
+
+.modal{
+  position:fixed; z-index:101; left:50%; top:50%; transform:translate(-50%,-48%);
+  width:min(560px, calc(100vw - 28px)); max-height:calc(100vh - 60px); overflow-y:auto;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-xl); box-shadow:var(--shadow-3);
+  opacity:0; animation:pop .16s forwards;
+}
+@keyframes pop{to{opacity:1; transform:translate(-50%,-50%)}}
+.modal.wide{width:min(860px, calc(100vw - 28px))}
+.modal-h{display:flex; align-items:center; gap:10px; padding:16px 18px 12px}
+.modal-h h3{font-size:16px}
+.modal-b{padding:2px 18px 18px; display:flex; flex-direction:column; gap:13px}
+.modal-f{padding:13px 18px; border-top:1px solid var(--line); display:flex; gap:8px; justify-content:flex-end; background:var(--surface-2); border-radius:0 0 var(--r-xl) var(--r-xl)}
+.x-btn{margin-left:auto; width:28px;height:28px;border-radius:8px; display:grid;place-items:center; color:var(--text-3)}
+.x-btn:hover{background:var(--surface-3); color:var(--text)}
+
+/* spotlight */
+.spot{
+  position:fixed; z-index:101; left:50%; top:11vh; transform:translateX(-50%);
+  width:min(620px, calc(100vw - 24px)); background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--r-lg); box-shadow:var(--shadow-3); overflow:hidden;
+}
+.spot input{width:100%; border:none; padding:15px 17px; font-size:15.5px; background:transparent; outline:none; font-weight:500}
+.spot-list{max-height:56vh; overflow-y:auto; border-top:1px solid var(--line)}
+.spot-item{display:flex; align-items:center; gap:10px; padding:9px 15px; width:100%; text-align:left; border-bottom:1px solid var(--line)}
+.spot-item:last-child{border-bottom:none}
+.spot-item.active,.spot-item:hover{background:var(--accent-soft)}
+.spot-foot{padding:8px 15px; border-top:1px solid var(--line); background:var(--surface-2); font-size:11.5px; color:var(--text-3); display:flex; gap:12px}
+
+/* toasts */
+.toasts{position:fixed; z-index:200; bottom:18px; right:18px; display:flex; flex-direction:column; gap:8px; align-items:flex-end; pointer-events:none}
+.toast{
+  pointer-events:auto; background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent);
+  border-radius:10px; box-shadow:var(--shadow-2); padding:10px 14px; font-size:13px; font-weight:600;
+  max-width:340px; transform:translateY(6px); opacity:0; animation:slideup .18s forwards;
+}
+@keyframes slideup{to{transform:none;opacity:1}}
+.toast.bad{border-left-color:var(--bad)} .toast.ok{border-left-color:var(--ok)} .toast.warn{border-left-color:var(--warn)}
+.toast .t-sub{font-weight:500; color:var(--text-3); font-size:11.5px; margin-top:1px}
+
+/* ============================================================ TIMELINE */
+.tl{display:flex; flex-direction:column; gap:0; position:relative; padding-left:19px}
+.tl::before{content:""; position:absolute; left:5px; top:6px; bottom:12px; width:1.5px; background:var(--line)}
+.tl-item{position:relative; padding:0 0 15px}
+.tl-dot{position:absolute; left:-18px; top:4px; width:9px;height:9px; border-radius:50%; background:var(--surface); border:2px solid var(--line-2)}
+.tl-item.hi .tl-dot{border-color:var(--accent); background:var(--accent)}
+.tl-when{font-size:11px; color:var(--text-3); font-family:var(--mono); font-weight:500}
+.tl-what{font-size:13px; font-weight:600; margin-top:1px}
+.tl-who{font-size:11.5px; color:var(--text-3)}
+.tl-note{font-size:12.5px; color:var(--text-2); margin-top:3px; background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:6px 9px; white-space:pre-wrap}
+
+/* ============================================================ FUNNEL */
+.funnel{display:flex; flex-direction:column; gap:5px}
+.fn-row{display:grid; grid-template-columns:158px 1fr 54px; gap:11px; align-items:center}
+.fn-label{font-size:12.5px; font-weight:600; color:var(--text-2)}
+.fn-track{height:26px; background:var(--surface-3); border-radius:7px; overflow:hidden; position:relative}
+.fn-fill{height:100%; border-radius:7px; background:linear-gradient(90deg,var(--accent),var(--accent-2)); min-width:3px; transition:width .5s cubic-bezier(.2,.7,.3,1)}
+.fn-val{font-family:var(--mono); font-size:12.5px; font-weight:600; text-align:right; font-variant-numeric:tabular-nums}
+.fn-pct{position:absolute; right:8px; top:50%; transform:translateY(-50%); font-size:11px; color:var(--text-3); font-family:var(--mono)}
+
+/* bars for sector/rep tables */
+.minibar{height:6px; border-radius:4px; background:var(--surface-3); overflow:hidden; min-width:60px}
+.minibar > i{display:block; height:100%; background:var(--accent); border-radius:4px}
+
+/* ============================================================ AGENDA */
+.agenda-grid{overflow-x:auto}
+table.cal{width:100%; border-collapse:separate; border-spacing:0; min-width:640px; font-size:12.5px}
+.cal th{padding:9px 10px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-3); font-weight:700; border-bottom:1px solid var(--line); background:var(--surface-2); position:sticky; top:0; z-index:2; text-align:left}
+.cal td{border-bottom:1px solid var(--line); border-right:1px solid var(--line); padding:0; vertical-align:top}
+.cal td:last-child{border-right:none}
+.cal .t-col{width:64px; font-family:var(--mono); font-size:11.5px; color:var(--text-3); padding:8px 10px; background:var(--surface-2); border-right:1px solid var(--line); white-space:nowrap; font-weight:500}
+.slot{display:block; width:100%; min-height:42px; padding:6px 9px; text-align:left; border-radius:0; transition:background .1s}
+.slot.free{color:var(--text-3); font-size:11.5px}
+.slot.free:hover{background:var(--accent-soft); color:var(--accent-2)}
+.slot.busy{background:var(--accent-soft); cursor:default}
+.slot.busy .s-emp{font-weight:700; font-size:12.5px; color:var(--text); letter-spacing:-.01em}
+.slot.busy .s-sub{font-size:11px; color:var(--text-2)}
+.slot.blocked{background:repeating-linear-gradient(135deg,transparent,transparent 5px,var(--surface-3) 5px,var(--surface-3) 10px); color:var(--text-3); font-size:11px; cursor:default}
+
+/* ============================================================ IMPORT */
+.drop{
+  border:1.5px dashed var(--line-2); border-radius:var(--r-lg); padding:34px 20px; text-align:center;
+  background:var(--surface-2); transition:.14s;
+}
+.drop.over{border-color:var(--accent); background:var(--accent-soft)}
+.diffgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px}
+.diffcard{border:1px solid var(--line); border-radius:var(--r); padding:12px 13px; background:var(--surface); cursor:pointer; transition:.12s; text-align:left}
+.diffcard:hover{border-color:var(--line-2); background:var(--surface-2)}
+.diffcard[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft)}
+.diffcard .d-n{font-size:23px; font-weight:800; letter-spacing:-.04em; font-variant-numeric:tabular-nums; line-height:1.1}
+.diffcard .d-l{font-size:11.5px; font-weight:650; color:var(--text-2); margin-top:1px}
+.diffcard.new .d-n{color:var(--ok)} .diffcard.upd .d-n{color:var(--info)}
+.diffcard.dup .d-n{color:var(--warn)} .diffcard.inc .d-n{color:var(--hot)}
+.diffcard.gone .d-n{color:var(--bad)} .diffcard.same .d-n{color:var(--text-3)}
+
+/* ============================================================ MISC */
+.speech{
+  background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r);
+  padding:12px 13px; font-size:13px; line-height:1.62; white-space:pre-wrap; color:var(--text-2);
+  max-height:210px; overflow-y:auto;
+}
+.kv{display:grid; grid-template-columns:104px 1fr; gap:5px 12px; font-size:13px; align-items:baseline}
+.kv dt{color:var(--text-3); font-size:11.5px; font-weight:650}
+.kv dd{margin:0; font-weight:550}
+.reasons{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px}
+.reasons li{display:flex; gap:8px; font-size:12.5px; color:var(--text-2); line-height:1.45}
+.reasons li::before{content:""; width:4px;height:4px;border-radius:50%;background:var(--accent); margin-top:7px; flex:none}
+.hyp{font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--warn); background:var(--warn-soft); padding:2px 6px; border-radius:5px; display:inline-block}
+.bignext{
+  display:flex; align-items:center; justify-content:center; gap:9px; width:100%; padding:15px;
+  border-radius:var(--r-lg); background:var(--accent); color:var(--on-accent); font-weight:750; font-size:15px;
+  box-shadow:var(--shadow-2); transition:.12s;
+}
+.bignext:hover{background:var(--accent-2)}
+.presence-note{display:flex; align-items:center; gap:7px; font-size:12px; font-weight:600; color:var(--warn); background:var(--warn-soft); border:1px solid transparent; padding:7px 10px; border-radius:9px}
+.banner{display:flex; align-items:flex-start; gap:9px; padding:10px 13px; border-radius:var(--r); font-size:12.5px; font-weight:550; line-height:1.5}
+.banner.warn{background:var(--warn-soft); color:var(--warn)}
+.banner.info{background:var(--info-soft); color:var(--info)}
+.banner.bad{background:var(--bad-soft); color:var(--bad)}
+.banner.ok{background:var(--ok-soft); color:var(--ok)}
+.banner b{font-weight:750}
+.skel{background:linear-gradient(90deg,var(--surface-3) 25%,var(--surface-2) 50%,var(--surface-3) 75%); background-size:200% 100%; animation:sh 1.3s infinite; border-radius:6px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.split{display:grid; grid-template-columns:1fr 320px; gap:14px; align-items:start}
+.seg{display:inline-flex; background:var(--surface-3); border-radius:9px; padding:2px; gap:2px}
+.seg button{padding:5px 12px; border-radius:7px; font-size:12.5px; font-weight:650; color:var(--text-2)}
+.seg button[aria-pressed="true"]{background:var(--surface); color:var(--text); box-shadow:var(--shadow-1)}
+.mobile-only{display:none}
+.bottomnav{display:none}
+
+/* ============================================================ RESPONSIVE */
+@media (max-width:1100px){ .split{grid-template-columns:1fr} }
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .mobile-only{display:block}
+  .content{padding:14px 13px 96px}
+  .topbar{padding:10px 13px; min-height:53px}
+  .topbar h1{font-size:15px}
+  .kpi .k-val{font-size:22px}
+  .drawer{width:100vw; border-left:none}
+  .bottomnav{
+    display:grid; grid-template-columns:repeat(5,1fr); position:fixed; bottom:0; left:0; right:0; z-index:60;
+    background:var(--surface); border-top:1px solid var(--line); padding:5px 4px calc(5px + env(safe-area-inset-bottom));
+  }
+  .bn-item{display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:9px; color:var(--text-3); font-size:10px; font-weight:650}
+  .bn-item[aria-current="page"]{color:var(--accent-2)}
+  .fn-row{grid-template-columns:112px 1fr 42px; gap:8px}
+  .modal{width:calc(100vw - 16px); border-radius:var(--r-lg)}
+  .modal-f{border-radius:0 0 var(--r-lg) var(--r-lg)}
+  .form-row.two{grid-template-columns:1fr}
+  .kv{grid-template-columns:92px 1fr}
+}
+</style>
+<div class="app">
+  <aside class="side">
+    <div class="side-brand">
+      <div class="brand-mark">LF</div>
+      <div class="brand-txt">
+        <div class="brand-name">Contact Hub</div>
+        <div class="brand-sub" id="brandSub">AutenTIC</div>
+      </div>
+    </div>
+    <div class="side-search">
+      <button class="btn block" id="openSpot" style="justify-content:space-between;color:var(--text-3);font-weight:550">
+        <span class="row" style="gap:7px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Buscar…
+        </span>
+        <span class="kbd" id="kbdHint">⌘K</span>
+      </button>
+    </div>
+    <nav class="side-nav" id="nav"></nav>
+    <div class="side-foot">
+      <button class="who" id="whoBtn">
+        <span class="avatar" id="whoAv">?</span>
+        <span style="min-width:0">
+          <span class="who-name trunc" id="whoName">Elegir usuario</span>
+          <span class="who-role" id="whoRole">sin sesión</span>
+        </span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-left:auto;color:var(--text-3)"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn ghost mobile-only" id="mobMenu" style="padding:6px" aria-label="Menú">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div style="min-width:0">
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="topbar-sub trunc" id="pageSub"></div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn ghost" id="spotBtn" aria-label="Buscar" style="padding:6px 8px">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="btn ghost" id="bellBtn" aria-label="Notificaciones" style="padding:6px 8px;position:relative">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+          <span id="bellDot" style="display:none;position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--hot);border:1.5px solid var(--surface)"></span>
+        </button>
+        <span id="syncDot" title="Estado de sincronización" class="chip neutral sm"><span class="dot"></span><span id="syncTxt">conectando</span></span>
+      </div>
+    </header>
+    <main class="content" id="view"><div class="stack"><div class="skel" style="height:78px"></div><div class="skel" style="height:220px"></div></div></main>
+  </div>
+</div>
+
+<nav class="bottomnav" id="bottomnav"></nav>
+<div class="toasts" id="toasts"></div>
+<div id="layer"></div>
+<script>
+/* ============================================================================
+   LFM Contact Hub — AutenTIC
+   20-lib.js · utilidades, lectura/escritura XLSX nativa, normalización,
+              similitud difusa, motor de scoring y asignación equilibrada.
+   Sin dependencias externas: el parser XLSX usa DecompressionStream.
+   ========================================================================== */
+'use strict';
+
+/* ---------------------------------------------------------------- utils */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = (p) => (p || 'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const pct = (a, b) => (!b ? 0 : Math.round((a / b) * 1000) / 10);
+const by = (f, dir) => (a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * (dir === 'desc' ? -1 : 1); };
+const uniq = a => Array.from(new Set(a));
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function fmtDT(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  const hh = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
+  const ap = hh >= 12 ? 'PM' : 'AM', h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${String(d.getDate()).padStart(2, '0')} ${MESES[d.getMonth()]} · ${h12}:${mm} ${ap}`;
+}
+function fmtD(ts) { if (!ts) return '—'; const d = new Date(ts); return `${String(d.getDate()).padStart(2, '0')} ${MESES[d.getMonth()]}`; }
+function fmtAgo(ts) {
+  if (!ts) return 'nunca';
+  const s = (Date.now() - ts) / 1000;
+  if (s < 60) return 'hace un momento';
+  if (s < 3600) return `hace ${Math.floor(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.floor(s / 3600)} h`;
+  const d = Math.floor(s / 86400);
+  return d === 1 ? 'ayer' : `hace ${d} días`;
+}
+const todayKey = (ts) => { const d = new Date(ts == null ? Date.now() : ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+const PALETTE = ['#0E6F73', '#B4530E', '#2A57A5', '#8A3B86', '#0F6E58', '#A8433C', '#4A5AA8', '#7A6218'];
+function colorFor(str) { let h = 0; for (const c of String(str || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
+function initials(name) {
+  const p = String(name || '?').trim().split(/\s+/).filter(Boolean);
+  return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+}
+function avatarHTML(name, cls) {
+  return `<span class="avatar ${cls || ''}" style="background:${colorFor(name)}">${esc(initials(name))}</span>`;
+}
+function titleCase(s) {
+  return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim()
+    .replace(/(^|[\s\-/(])([a-záéíóúñü])/g, (m, a, b) => a + b.toUpperCase())
+    .replace(/\b(De|Del|La|Las|Los|El|Y|E|En|Para|Con|A)\b/g, m => m.toLowerCase())
+    .replace(/^([a-z])/, m => m.toUpperCase());
+}
+
+/* --------------------------------------------------- normalización texto */
+const stripAcc = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function norm(s) {
+  return stripAcc(s).toUpperCase().replace(/[^A-Z0-9ÑÜ&\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+const LEGAL = /\b(S\s?A\s?S|SAS|S\s?A|SA|LTDA|LTD|LLC|INC|CORP|CIA|COMPANIA|COMPANY|SOCIEDAD|GROUP|GRUPO|HOLDING|COLOMBIA|MEXICO|PERU|CHILE|ARGENTINA|BRASIL|LATAM|SUCURSAL|BIC|SCA|SPA|SL|SRL)\b/g;
+const STOP = /\b(DE|DEL|LA|LAS|LOS|EL|Y|E|EN|THE|OF)\b/g;
+function normCompany(s) {
+  let t = norm(s);
+  t = t.replace(/\s*[-–—|]\s*/g, ' ').replace(LEGAL, ' ').replace(STOP, ' ').replace(/\s+/g, ' ').trim();
+  return t;
+}
+function normName(s) {
+  return norm(s).replace(/\((.*?)\)/g, ' ').replace(/\b(SR|SRA|DR|DRA|ING|LIC|MG|PHD)\b/g, ' ').replace(/\s+/g, ' ').trim();
+}
+/** Clave de nombre insensible al orden de apellidos (los listados invierten a menudo). */
+function nameKey(s) { return normName(s).split(' ').filter(w => w.length > 1).sort().join(' '); }
+
+/* --------------------------------------------------------- similitud */
+function bigrams(s) { const o = []; for (let i = 0; i < s.length - 1; i++) o.push(s.slice(i, i + 2)); return o; }
+function dice(a, b) {
+  a = String(a || ''); b = String(b || '');
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  if (a.length < 2 || b.length < 2) return a === b ? 1 : 0;
+  const A = bigrams(a), B = bigrams(b);
+  const m = new Map();
+  for (const g of A) m.set(g, (m.get(g) || 0) + 1);
+  let hit = 0;
+  for (const g of B) { const c = m.get(g) || 0; if (c > 0) { m.set(g, c - 1); hit++; } }
+  return (2 * hit) / (A.length + B.length);
+}
+/** Similitud de empresas: bigramas + contención de tokens (Banco Occidente ⊂ Banco de Occidente). */
+function simCompany(a, b) {
+  const A = normCompany(a), B = normCompany(b);
+  if (!A || !B) return 0;
+  if (A === B) return 1;
+  const ta = A.split(' ').filter(Boolean), tb = B.split(' ').filter(Boolean);
+  const inter = ta.filter(t => tb.includes(t)).length;
+  const contain = inter / Math.min(ta.length, tb.length);
+  return Math.max(dice(A, B), contain >= 1 ? 0.94 : contain * 0.9);
+}
+function simName(a, b) {
+  const A = nameKey(a), B = nameKey(b);
+  if (!A || !B) return 0;
+  if (A === B) return 1;
+  const ta = A.split(' '), tb = B.split(' ');
+  const inter = ta.filter(t => tb.includes(t)).length;
+  const contain = inter / Math.min(ta.length, tb.length);
+  return Math.max(dice(A, B), contain >= 1 ? 0.93 : contain * 0.88);
+}
+
+/* ==========================================================================
+   XLSX — lectura y escritura sin librerías externas
+   ========================================================================== */
+const te = new TextEncoder(), td = new TextDecoder('utf-8');
+
+async function inflateRaw(bytes) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('Este navegador no permite descomprimir el archivo.');
+  const ds = new DecompressionStream('deflate-raw');
+  const stream = new Blob([bytes]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function unzip(buf) {
+  const u = new Uint8Array(buf), dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+  let eocd = -1;
+  for (let i = u.length - 22; i >= Math.max(0, u.length - 66000); i--) { if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
+  if (eocd < 0) throw new Error('El archivo no parece un .xlsx válido (falta el índice ZIP).');
+  const count = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  const files = {};
+  for (let i = 0; i < count; i++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const csize = dv.getUint32(off + 20, true);
+    const nlen = dv.getUint16(off + 28, true), elen = dv.getUint16(off + 30, true), clen = dv.getUint16(off + 32, true);
+    const lho = dv.getUint32(off + 42, true);
+    const name = td.decode(u.subarray(off + 46, off + 46 + nlen));
+    const lnlen = dv.getUint16(lho + 26, true), lelen = dv.getUint16(lho + 28, true);
+    const start = lho + 30 + lnlen + lelen;
+    files[name] = { method, data: u.subarray(start, start + csize) };
+    off += 46 + nlen + elen + clen;
+  }
+  const out = {};
+  for (const [name, f] of Object.entries(files)) {
+    if (!/\.(xml|rels)$/i.test(name)) continue;
+    out[name] = td.decode(f.method === 8 ? await inflateRaw(f.data) : f.data);
+  }
+  return out;
+}
+function xmlDoc(s) { return new DOMParser().parseFromString(s, 'application/xml'); }
+function colIndex(ref) {
+  const m = /^([A-Z]+)/.exec(ref || 'A'); let n = 0;
+  for (const c of (m ? m[1] : 'A')) n = n * 26 + (c.charCodeAt(0) - 64);
+  return n - 1;
+}
+/** Devuelve { sheets:[{name, rows:[[cell,…],…]}] } */
+async function readXlsx(buf) {
+  const z = await unzip(buf);
+  const shared = [];
+  if (z['xl/sharedStrings.xml']) {
+    const d = xmlDoc(z['xl/sharedStrings.xml']);
+    for (const si of d.getElementsByTagName('si')) {
+      let s = ''; for (const t of si.getElementsByTagName('t')) s += t.textContent || '';
+      shared.push(s);
+    }
+  }
+  const rels = {};
+  if (z['xl/_rels/workbook.xml.rels']) {
+    for (const r of xmlDoc(z['xl/_rels/workbook.xml.rels']).getElementsByTagName('Relationship'))
+      rels[r.getAttribute('Id')] = r.getAttribute('Target').replace(/^\/?xl\//, '');
+  }
+  const wb = xmlDoc(z['xl/workbook.xml']);
+  const sheets = [];
+  let idx = 0;
+  for (const sh of wb.getElementsByTagName('sheet')) {
+    idx++;
+    const name = sh.getAttribute('name') || ('Hoja' + idx);
+    const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    const target = (rels[rid] ? 'xl/' + rels[rid] : `xl/worksheets/sheet${idx}.xml`);
+    const xml = z[target] || z[`xl/worksheets/sheet${idx}.xml`];
+    if (!xml) { sheets.push({ name, rows: [] }); continue; }
+    const doc = xmlDoc(xml), rows = [];
+    for (const row of doc.getElementsByTagName('row')) {
+      const cells = []; let max = -1; let auto = 0;
+      for (const c of row.getElementsByTagName('c')) {
+        const ref = c.getAttribute('r'), t = c.getAttribute('t');
+        const i = ref ? colIndex(ref) : auto++;
+        let val = '';
+        if (t === 's') { const v = c.getElementsByTagName('v')[0]; val = v ? (shared[+v.textContent] || '') : ''; }
+        else if (t === 'inlineStr') { for (const x of c.getElementsByTagName('t')) val += x.textContent || ''; }
+        else { const v = c.getElementsByTagName('v')[0]; val = v ? v.textContent : ''; }
+        cells[i] = String(val || '').trim(); max = Math.max(max, i);
+      }
+      const out = []; for (let i = 0; i <= max; i++) out.push(cells[i] == null ? '' : cells[i]);
+      if (out.some(v => v !== '')) rows.push(out);
+    }
+    sheets.push({ name, rows });
+  }
+  return { sheets };
+}
+
+/* ------------------------------------------------------------- escritura */
+const CRC_TAB = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_TAB[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(entries) {
+  const chunks = [], central = []; let off = 0;
+  const put = a => { chunks.push(a); off += a.length; };
+  for (const [name, text] of entries) {
+    const nb = te.encode(name), data = te.encode(text), crc = crc32(data);
+    const lh = new Uint8Array(30 + nb.length), dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+    dv.setUint16(8, 0, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0x2100, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+    dv.setUint16(26, nb.length, true); dv.setUint16(28, 0, true);
+    lh.set(nb, 30);
+    const localOff = off; put(lh); put(data);
+    const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, 0, true); cv.setUint16(14, 0x2100, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nb.length, true); cv.setUint32(42, localOff, true);
+    ch.set(nb, 46); central.push(ch);
+  }
+  const cdStart = off;
+  for (const c of central) put(c);
+  const cdSize = off - cdStart;
+  const eo = new Uint8Array(22), ev = new DataView(eo.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, central.length, true); ev.setUint16(10, central.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, cdStart, true);
+  put(eo);
+  return new Blob(chunks, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const xesc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+function colName(n) { let s = ''; n++; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = (n - r - 1) / 26; } return s; }
+/** sheets: [{name, rows:[[v,…]]}] → Blob .xlsx (inlineStr, sin estilos) */
+function writeXlsx(sheets) {
+  const sheetXml = sh => {
+    let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+    sh.rows.forEach((row, r) => {
+      x += `<row r="${r + 1}">`;
+      row.forEach((v, c) => {
+        if (v === '' || v == null) return;
+        const ref = colName(c) + (r + 1);
+        if (typeof v === 'number' && isFinite(v)) x += `<c r="${ref}"><v>${v}</v></c>`;
+        else x += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;
+      });
+      x += '</row>';
+    });
+    return x + '</sheetData></worksheet>';
+  };
+  const files = [
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+      sheets.map((s, i) => `<sheet name="${xesc(s.name).slice(0, 31)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + '</Relationships>'],
+  ];
+  sheets.forEach((s, i) => files.push([`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s)]));
+  return zipStore(files);
+}
+function toCSV(rows) {
+  return rows.map(r => r.map(v => {
+    const s = String(v == null ? '' : v);
+    return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(';')).join('\r\n');
+}
+
+/* ==========================================================================
+   MOTOR COMERCIAL — sectores, cargos, score, prioridad
+   ========================================================================== */
+const SECTORES = {
+  'BANCA':                          { w: 34, label: 'Banca' },
+  'NEOBANCOS':                      { w: 35, label: 'Neobancos' },
+  'CREDITO DIGITAL':                { w: 35, label: 'Crédito Digital' },
+  'PAGOS DIGITALES':                { w: 30, label: 'Pagos Digitales' },
+  'REGTECH':                        { w: 31, label: 'RegTech' },
+  'CRYPTO & BLOCKCHAIN':            { w: 27, label: 'Crypto & Blockchain' },
+  'FINANZAS EMPRESARIALES':         { w: 26, label: 'Finanzas Empresariales' },
+  'CROWDFUNDING':                   { w: 24, label: 'Crowdfunding' },
+  'IDENTIDAD DIGITAL':              { w: 21, label: 'Identidad Digital' },
+  'PROVEEDOR DE TECNOLOGIA':        { w: 21, label: 'Proveedor de Tecnología' },
+  'FIRMA DE ABOGADOS O CONSULTORIA':{ w: 17, label: 'Firma de Abogados / Consultoría' },
+  'OTRO':                           { w: 11, label: 'Otro' },
+};
+const sectorInfo = c => SECTORES[norm(c)] || { w: 11, label: titleCase(c || 'Sin categoría') };
+
+/** Oportunidades por sector — hipótesis comerciales, nunca datos de la empresa. */
+const SECTOR_PLAY = {
+  'BANCA': { casos: ['Validación de identidad en onboarding digital', 'Prevención de suplantación en apertura de productos', 'Validación facial y prueba de vida', 'Firma electrónica de contratos y pagarés', 'Automatización de vinculación digital'], angulo: 'Hablar de reducción de fraude y cumplimiento en procesos de onboarding y apertura de productos.' },
+  'NEOBANCOS': { casos: ['Onboarding 100% remoto con validación documental', 'Prueba de vida para evitar cuentas fraudulentas', 'KYC automatizado', 'Firma electrónica de términos y condiciones'], angulo: 'Enfocar en velocidad de onboarding sin sacrificar control de fraude.' },
+  'CREDITO DIGITAL': { casos: ['Validación de identidad antes del desembolso', 'Prevención de suplantación en solicitudes de crédito', 'Firma electrónica de pagarés y contratos', 'Validación documental automatizada'], angulo: 'Hablar de suplantación en originación de crédito y de firma electrónica del pagaré.' },
+  'PAGOS DIGITALES': { casos: ['Vinculación de comercios y usuarios', 'Validación de identidad de titulares', 'Prevención de fraude en altas de cuenta', 'Firma electrónica de contratos de afiliación'], angulo: 'Enfocar en el alta de comercios y la reducción de fraude transaccional.' },
+  'REGTECH': { casos: ['Componentes de KYC y validación documental', 'Prueba de vida como servicio', 'Integración vía API para flujos de cumplimiento'], angulo: 'Explorar alianza o integración de capacidades de validación en su plataforma.' },
+  'CRYPTO & BLOCKCHAIN': { casos: ['KYC/AML obligatorio para exchanges', 'Prueba de vida en registro de usuarios', 'Validación documental multinacional'], angulo: 'Hablar de cumplimiento KYC/AML y de onboarding en varios países.' },
+  'FINANZAS EMPRESARIALES': { casos: ['Vinculación de clientes empresariales', 'Validación de representantes legales', 'Firma electrónica de documentos corporativos'], angulo: 'Enfocar en vinculación de empresas y firma de documentos corporativos.' },
+  'CROWDFUNDING': { casos: ['Validación de inversionistas', 'Cumplimiento normativo de la plataforma', 'Firma electrónica de acuerdos de inversión'], angulo: 'Hablar de validación de inversionistas y trazabilidad documental.' },
+  'IDENTIDAD DIGITAL': { casos: ['Posible aliado tecnológico o competidor', 'Complementariedad en validación documental o biometría'], angulo: 'Explorar complementariedad antes de posicionar producto: puede ser aliado o competidor.' },
+  'PROVEEDOR DE TECNOLOGIA': { casos: ['Canal / integrador hacia clientes financieros', 'Incorporar validación de identidad en sus desarrollos'], angulo: 'Conversación de canal: llevar la capacidad de validación a sus propios clientes.' },
+  'FIRMA DE ABOGADOS O CONSULTORIA': { casos: ['Prescriptor ante clientes del sector financiero', 'Firma electrónica en procesos legales'], angulo: 'Conversación de prescripción y de firma electrónica en procesos legales.' },
+  'OTRO': { casos: ['Explorar procesos con validación de identidad o firma de documentos'], angulo: 'Conversación exploratoria: identificar si tienen procesos de vinculación o firma.' },
+};
+const sectorPlay = c => SECTOR_PLAY[norm(c)] || SECTOR_PLAY['OTRO'];
+
+const SENIORITY = [
+  { n: 1, pts: 25, label: 'Nivel 1 · Decisión máxima', re: /\b(PRESIDENTE|PRESIDENTA|PRESIDENT|OWNER|PROPIETARIO|DUENO|CEO|C\s?E\s?O|FOUNDER|COFOUNDER|CO FOUNDER|FUNDADOR|FUNDADORA|SOCIO|SOCIA|PARTNER|VICEPRESIDENTE|VICEPRESIDENTA|VP|COUNTRY MANAGER|GERENTE GENERAL|GENERAL MANAGER|DIRECTOR GENERAL|DIRECTORA GENERAL|DIRECTOR EJECUTIVO|DIRECTORA EJECUTIVA|MANAGING DIRECTOR|CTO|COO|CFO|CCO|CRO|CIO|CMO|CISO|CHIEF|DIRECTOR|DIRECTORA)\b/ },
+  { n: 2, pts: 18, label: 'Nivel 2 · Influencia alta',  re: /\b(GERENTE|MANAGER|HEAD|LIDER|LEADER|JEFE|JEFA|SUBGERENTE|PRODUCT MANAGER|PRODUCT OWNER|SUPERINTENDENTE)\b/ },
+  { n: 3, pts: 11, label: 'Nivel 3 · Influencia media', re: /\b(COORDINADOR|COORDINADORA|ESPECIALISTA|CONSULTOR|CONSULTORA|ASESOR|ASESORA|ADVISOR|SUPERVISOR|SENIOR|ARQUITECTO|EJECUTIVO|EJECUTIVA|BUSINESS DEVELOPMENT|SALES|COMERCIAL|ASOCIADO|ASOCIADA|ABOGADO|ABOGADA)\b/ },
+];
+function seniorityOf(cargo) {
+  const c = norm(cargo);
+  if (!c || /NO VISIBLE|PENDIENTE/.test(c)) return { n: 0, pts: 6, label: 'Sin dato de cargo' };
+  for (const s of SENIORITY) if (s.re.test(c)) return { n: s.n, pts: s.pts, label: s.label };
+  return { n: 4, pts: 5, label: 'Nivel 4 · Operativo' };
+}
+
+/** Palabras del cargo que sugieren un caso de uso concreto de AutenTIC. */
+const USE_CASES = [
+  { re: /\b(FRAUDE|FRAUD|SUPLANTACION|SEGURIDAD|SECURITY|CISO)\b/,                    uc: 'Prevención de fraude y suplantación', pts: 8 },
+  { re: /\b(RIESGO|RISK|CUMPLIMIENTO|COMPLIANCE|SARLAFT|AML|KYC|LEGAL|REGULATORIO)\b/, uc: 'Cumplimiento, KYC y validación documental', pts: 7 },
+  { re: /\b(ONBOARDING|VINCULACION|ORIGINACION|ADQUISICION|CANALES|CLIENTES)\b/,       uc: 'Onboarding y vinculación digital', pts: 7 },
+  { re: /\b(DIGITAL|TRANSFORMACION|INNOVACION|PRODUCTO|PRODUCT|TECNOLOGIA|TECH|CTO|IT|SISTEMAS|INGENIERIA|EVOLUCION)\b/, uc: 'Producto y transformación digital', pts: 5 },
+  { re: /\b(OPERACIONES|OPERATIONS|PROCESOS|SERVICIO|EXPERIENCIA)\b/,                  uc: 'Automatización de procesos y experiencia', pts: 4 },
+  { re: /\b(CREDITO|CARTERA|COBRANZA|PRESTAMO)\b/,                                     uc: 'Firma electrónica y originación de crédito', pts: 6 },
+  { re: /\b(COMERCIAL|VENTAS|SALES|BUSINESS DEVELOPMENT|ALIANZAS|PARTNER)\b/,          uc: 'Alianzas y canal comercial', pts: 3 },
+];
+
+const PRIORIDADES = {
+  'MUY ALTA': { cls: 'hot',     min: 80, order: 0 },
+  'ALTA':     { cls: 'warn',    min: 65, order: 1 },
+  'MEDIA':    { cls: 'info',    min: 45, order: 2 },
+  'BAJA':     { cls: 'neutral', min: 0,  order: 3 },
+};
+const prioridadDe = s => s >= 80 ? 'MUY ALTA' : s >= 65 ? 'ALTA' : s >= 45 ? 'MEDIA' : 'BAJA';
+
+/**
+ * Lead score 0-100 (§7): sector 35 · cargo 25 · empresa 15 · casos de uso 20 · calidad 5.
+ * `peers` = nº de asistentes de la misma empresa.
+ */
+function scoreContacto(c, peers) {
+  const sec = sectorInfo(c.categoria);
+  const sen = seniorityOf(c.cargo);
+  const cargoN = norm(c.cargo), catN = norm(c.categoria);
+
+  const pSector = sec.w;                                    // 0-35
+  const pCargo = sen.pts;                                    // 0-25
+
+  const n = Math.max(1, peers || 1);
+  let pEmpresa = n >= 4 ? 15 : n === 3 ? 12 : n === 2 ? 9 : 6;
+  if (/NO VISIBLE|PRESENTE/.test(norm(c.empresa))) pEmpresa = 3;
+
+  const casos = [];
+  let pCasos = 0;
+  for (const u of USE_CASES) if (u.re.test(cargoN)) { casos.push(u.uc); pCasos += u.pts; }
+  if (/BANCA|NEOBANCOS|CREDITO|PAGOS|REGTECH|CROWDFUNDING|CRYPTO/.test(catN)) pCasos += 6;
+  pCasos = clamp(pCasos, 0, 20);
+
+  let pCalidad = 0;
+  if (String(c.nombre || '').trim().split(/\s+/).length >= 2) pCalidad += 1;
+  if (c.empresa && !/NO VISIBLE|PRESENTE/.test(norm(c.empresa))) pCalidad += 2;
+  if (c.cargo && !/NO VISIBLE/.test(cargoN)) pCalidad += 2;
+
+  const total = clamp(Math.round(pSector + pCargo + pEmpresa + pCasos + pCalidad), 0, 100);
+  return {
+    score: total,
+    prioridad: prioridadDe(total),
+    seniority: sen.n, seniorityLabel: sen.label,
+    casos: uniq(casos),
+    breakdown: [
+      { k: 'Afinidad del sector', v: pSector, max: 35, note: sec.label },
+      { k: 'Poder de decisión', v: pCargo, max: 25, note: sen.label },
+      { k: 'Potencial de la empresa', v: pEmpresa, max: 15, note: n > 1 ? `${n} asistentes de la empresa` : 'Un asistente' },
+      { k: 'Casos de uso', v: pCasos, max: 20, note: casos.length ? casos.length + ' identificados' : 'Sin señales en el cargo' },
+      { k: 'Calidad del dato', v: pCalidad, max: 5, note: pCalidad === 5 ? 'Completo' : 'Incompleto' },
+    ],
+  };
+}
+
+/* --------------------------------------------------------- calidad de dato */
+function calidadFlags(c) {
+  const f = [];
+  const e = String(c.empresa || ''), n = String(c.nombre || ''), g = String(c.cargo || '');
+  if (/NO VISIBLE/i.test(g) || !g.trim()) f.push('Cargo no visible');
+  if (/NO VISIBLE/i.test(e)) f.push('Empresa no visible');
+  if (/\d{7,}/.test(e)) f.push('Teléfono en el campo empresa');
+  if (/^\s*(PRESENTE|N\/?A|-|\.)\s*$/i.test(e)) f.push('Empresa con valor de relleno');
+  if (/\bPRESENTE\b/i.test(e) && e.length < 30) f.push('Empresa con valor de relleno');
+  if (/prueba|test|demo/i.test(n) || (e.trim().length <= 2 && e.trim())) f.push('Posible registro de prueba');
+  if (n.trim().split(/\s+/).length < 2) f.push('Nombre incompleto');
+  if (/cortad|superpuest|duplicad/i.test(n)) f.push('Nombre posiblemente cortado');
+  return uniq(f);
+}
+
+/* ==========================================================================
+   ASIGNACIÓN EQUILIBRADA (§5) — respeta empresa, carga y prioridad
+   ========================================================================== */
+/**
+ * @param nuevos   contactos sin responsable
+ * @param todos    todos los contactos (para leer la carga actual)
+ * @param equipo   [{id,nombre,activo}]
+ * @returns Map contactId -> repId
+ */
+function asignarEquilibrado(nuevos, todos, equipo) {
+  const reps = equipo.filter(r => r.activo !== false);
+  const out = new Map();
+  if (!reps.length || !nuevos.length) return out;
+
+  const carga = new Map(reps.map(r => [r.id, 0]));
+  const pend = new Map(reps.map(r => [r.id, 0]));
+  const empresasDe = new Map(reps.map(r => [r.id, new Map()]));
+  for (const c of todos) {
+    if (!c.responsable || !carga.has(c.responsable)) continue;
+    carga.set(c.responsable, carga.get(c.responsable) + 1);
+    if (!c.estado || c.estado === 'NUEVO' || c.estado === 'PENDIENTE') pend.set(c.responsable, pend.get(c.responsable) + 1);
+    const m = empresasDe.get(c.responsable);
+    if (c.empresaKey) m.set(c.empresaKey, (m.get(c.empresaKey) || 0) + 1);
+  }
+  // agrupar por empresa y ordenar por valor comercial
+  const grupos = new Map();
+  for (const c of nuevos) {
+    const k = c.empresaKey || ('__solo__' + c.id);
+    if (!grupos.has(k)) grupos.set(k, []);
+    grupos.get(k).push(c);
+  }
+  const orden = Array.from(grupos.entries()).sort((a, b) => {
+    const sa = Math.max(...a[1].map(c => c.score || 0)), sb = Math.max(...b[1].map(c => c.score || 0));
+    return (b[1].length - a[1].length) || (sb - sa);
+  });
+  const total = nuevos.length + Array.from(carga.values()).reduce((a, b) => a + b, 0);
+  const objetivo = total / reps.length;
+
+  for (const [key, items] of orden) {
+    const peso = id => carga.get(id) + pend.get(id) * 0.35;
+    let elegido = null;
+    // 1) continuidad de empresa, si quien la trabaja no está sobrecargado
+    if (!key.startsWith('__solo__')) {
+      const conEmpresa = reps.filter(r => (empresasDe.get(r.id).get(key) || 0) > 0)
+        .sort((a, b) => (empresasDe.get(b.id).get(key) || 0) - (empresasDe.get(a.id).get(key) || 0));
+      if (conEmpresa.length && carga.get(conEmpresa[0].id) + items.length <= objetivo * 1.28) elegido = conEmpresa[0];
+    }
+    // 2) menor carga ponderada
+    if (!elegido) elegido = reps.slice().sort((a, b) => peso(a.id) - peso(b.id) || a.nombre.localeCompare(b.nombre))[0];
+    for (const c of items) {
+      out.set(c.id, elegido.id);
+      carga.set(elegido.id, carga.get(elegido.id) + 1);
+      pend.set(elegido.id, pend.get(elegido.id) + 1);
+      if (c.empresaKey) { const m = empresasDe.get(elegido.id); m.set(c.empresaKey, (m.get(c.empresaKey) || 0) + 1); }
+    }
+  }
+  return out;
+}
+</script>
+<script>
+/* ============================================================================
+   30-store.js · estado, persistencia (capability db), tiempo real (room),
+                 importación inteligente de Excel y exportación.
+   ========================================================================== */
+
+/* --------------------------------------------------------------- estados */
+const ESTADOS = {
+  'NUEVO':                { cls: 'neutral', desc: 'Aún no se ha trabajado' },
+  'PENDIENTE':            { cls: 'neutral', desc: 'Asignado pero no contactado' },
+  'CONTACTADO':           { cls: 'info',    desc: 'Primer mensaje enviado' },
+  'SIN RESPUESTA':        { cls: 'warn',    desc: 'No respondió' },
+  'RESPONDIÓ':            { cls: 'accent',  desc: 'Hubo respuesta' },
+  'INTERESADO':           { cls: 'ok',      desc: 'Tiene interés' },
+  'SOLICITA INFORMACIÓN': { cls: 'ok',      desc: 'Pidió información' },
+  'POR AGENDAR':          { cls: 'hot',     desc: 'Aceptó reunión, falta horario' },
+  'AGENDADO':             { cls: 'ok',      desc: 'Reunión confirmada' },
+  'SEGUIMIENTO':          { cls: 'warn',    desc: 'Requiere seguimiento' },
+  'NO INTERESADO':        { cls: 'bad',     desc: 'Sin interés' },
+  'REUNIÓN REALIZADA':    { cls: 'ok',      desc: 'Reunión ya ocurrió' },
+};
+const ORDEN_ESTADO = Object.keys(ESTADOS);
+const SET_CONTACTADO = new Set(['CONTACTADO', 'SIN RESPUESTA', 'RESPONDIÓ', 'INTERESADO', 'SOLICITA INFORMACIÓN', 'POR AGENDAR', 'AGENDADO', 'NO INTERESADO', 'SEGUIMIENTO', 'REUNIÓN REALIZADA']);
+const SET_RESPONDIO  = new Set(['RESPONDIÓ', 'INTERESADO', 'SOLICITA INFORMACIÓN', 'POR AGENDAR', 'AGENDADO', 'NO INTERESADO', 'SEGUIMIENTO', 'REUNIÓN REALIZADA']);
+const SET_INTERESADO = new Set(['INTERESADO', 'SOLICITA INFORMACIÓN', 'POR AGENDAR', 'AGENDADO', 'REUNIÓN REALIZADA']);
+const SET_PROPUESTA  = new Set(['POR AGENDAR', 'AGENDADO', 'REUNIÓN REALIZADA']);
+const SET_AGENDADO   = new Set(['AGENDADO', 'REUNIÓN REALIZADA']);
+const esContactado = c => SET_CONTACTADO.has(c.estado) || (c.intentos || 0) > 0;
+
+const ROLES = { ADMIN: 'Administrador', COMERCIAL: 'Comercial', AGENDA: 'Agenda / Evento' };
+
+/* ------------------------------------------------------------- defaults */
+const DEF_SPEECH = `Holaaa! Te cuento súper rápido 👋 En AutenTIC ayudamos a las empresas a fortalecer sus procesos de validación de identidad y prevención de suplantación, incluyendo herramientas para onboarding y validación digital.
+
+¿Hablamos 15 min durante LFM? Dame un horario y te agendo de una.
+
+Y si no alcanzas a reunirte con nosotros durante el evento, pásame tu correo y te envío la información para que podamos hablar después.`;
+
+const DEF_SPEECH_LEY = `Hola 👋 Te escribo desde AutenTIC. Con la Ley 2573 de 2026 el tema de identidad digital y validación de identidad vuelve a estar sobre la mesa para el sector financiero.
+
+Nosotros trabajamos en validación de identidad, prevención de suplantación y firma electrónica, y estamos conversando con equipos que están revisando cómo adaptar sus procesos.
+
+¿Tienes 15 min durante LFM para revisarlo juntos? Dime un horario y te agendo.`;
+
+const DEF_RESPUESTAS = [
+  { id: 'presentacion', label: 'Copiar presentación', texto: 'Hola, un gusto 👋 Somos AutenTIC. Acompañamos a empresas del sector financiero en validación de identidad, prueba de vida, validación documental y firma electrónica, para que sus procesos de vinculación y onboarding sean más rápidos y más seguros.' },
+  { id: 'horario',     label: 'Pedir horario',        texto: '¡Genial! ¿Qué horario te queda mejor durante LFM? Tengo espacios de 15 minutos y te confirmo de una para que quede en tu agenda 🙌' },
+  { id: 'correo',      label: 'Pedir correo',         texto: '¡Perfecto! Si durante LFM no tienes espacio para reunirnos, ¿me compartes tu correo? Te envío la información y coordinamos con calma después del evento 🙌' },
+  { id: 'seguimiento', label: 'Hacer seguimiento',    texto: 'Hola de nuevo 👋 Te escribo para retomar. ¿Te sirve que nos veamos hoy durante el evento, aunque sean 15 minutos? Si prefieres, te dejo la información por correo y hablamos la próxima semana.' },
+  { id: 'confirmar',   label: 'Confirmar reunión',    texto: '¡Listo! Quedamos entonces confirmados. Te espero en nuestro espacio durante LFM. Cualquier cambio me avisas por aquí y lo reacomodamos sin problema 🙌' },
+];
+
+const DEF_SETTINGS = {
+  evento: { nombre: 'LATAM Fintech Market', abrev: 'LFM', sede: '' },
+  dias: [
+    { id: 'jue', label: 'Jueves', fecha: '' },
+    { id: 'vie', label: 'Viernes', fecha: '' },
+  ],
+  speech: DEF_SPEECH,
+  speechLey: DEF_SPEECH_LEY,
+  usarSpeechLey: false,
+  respuestas: DEF_RESPUESTAS,
+  seguimientoDias: 1,
+  updatedAt: 0,
+};
+const DEF_EQUIPO = [
+  { id: 'angela',    nombre: 'Ángela',    rol: 'COMERCIAL', activo: true },
+  { id: 'alejandra', nombre: 'Alejandra', rol: 'COMERCIAL', activo: true },
+  { id: 'nuri',      nombre: 'Nuri',      rol: 'COMERCIAL', activo: true },
+  { id: 'claudia',   nombre: 'Claudia',   rol: 'COMERCIAL', activo: true },
+  { id: 'nicolas',   nombre: 'Nicolás',   rol: 'ADMIN',     activo: true },
+  { id: 'ximena',    nombre: 'Ximena',    rol: 'COMERCIAL', activo: true },
+];
+const DEF_AGENDA_DIA = { activo: true, inicio: '09:00', fin: '18:00', almuerzoInicio: '12:30', almuerzoFin: '13:30' };
+const DEF_AGENDAS = [
+  { id: 'aut1', nombre: 'AutenTIC 1', bloque: 15, dias: { jue: { ...DEF_AGENDA_DIA }, vie: { ...DEF_AGENDA_DIA, fin: '16:00' } }, bloqueos: [] },
+  { id: 'aut2', nombre: 'AutenTIC 2', bloque: 15, dias: { jue: { ...DEF_AGENDA_DIA }, vie: { ...DEF_AGENDA_DIA, fin: '16:00' } }, bloqueos: [] },
+  { id: 'aut3', nombre: 'AutenTIC 3', bloque: 15, dias: { jue: { ...DEF_AGENDA_DIA }, vie: { ...DEF_AGENDA_DIA, fin: '16:00' } }, bloqueos: [] },
+  { id: 'sovos', nombre: 'Sovos',     bloque: 15, dias: { jue: { ...DEF_AGENDA_DIA }, vie: { ...DEF_AGENDA_DIA, fin: '16:00' } }, bloqueos: [] },
+];
+
+/* ---------------------------------------------------------------- estado */
+const S = {
+  db: null, room: null, downloads: null,
+  ready: false, dbOk: false, local: false,
+  contacts: new Map(),
+  meetings: new Map(),
+  imports: [],
+  settings: JSON.parse(JSON.stringify(DEF_SETTINGS)),
+  equipo: JSON.parse(JSON.stringify(DEF_EQUIPO)),
+  agendas: JSON.parse(JSON.stringify(DEF_AGENDAS)),
+  me: null,
+  peers: [],
+  view: 'dashboard',
+  pendingImport: null,
+  ui: {
+    q: '', filtro: 'todos', sort: 'score', dir: 'desc', sel: new Set(),
+    fResp: '', fEstado: '', fSector: '', fPrio: '',
+    agendaDia: 'jue', agendaVista: 'agenda', calFocus: null,
+  },
+};
+const meUser = () => S.equipo.find(u => u.id === S.me) || null;
+const isAdmin = () => { const u = meUser(); return !u || u.rol === 'ADMIN'; };
+const repName = id => (S.equipo.find(u => u.id === id) || {}).nombre || (id ? 'Desconocido' : 'Sin asignar');
+const listaContactos = () => Array.from(S.contacts.values()).filter(c => !c.eliminado);
+
+/* --------------------------------------------------------------- toasts */
+function toast(msg, kind, sub) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + (kind || '');
+  el.innerHTML = `<div>${esc(msg)}</div>${sub ? `<div class="t-sub">${esc(sub)}</div>` : ''}`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .25s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, kind === 'bad' ? 6000 : 3600);
+}
+
+/* ==========================================================================
+   Persistencia
+   ========================================================================== */
+const DOC = {
+  settings: 'config/settings', equipo: 'config/equipo', agendas: 'config/agendas',
+};
+async function saveDoc(path, data) {
+  if (!S.db) { persistLocal(); return; }
+  try { await S.db.doc(path).set(JSON.parse(JSON.stringify(data))); }
+  catch (e) { toast('No se pudo guardar', 'bad', e && e.message); }
+}
+async function saveContact(c) {
+  c.updatedAt = Date.now();
+  S.contacts.set(c.id, c);
+  if (!S.db) { persistLocal(); render(); return; }
+  try { await S.db.doc('contacts/' + c.id).set(JSON.parse(JSON.stringify(c))); }
+  catch (e) { toast('No se pudo guardar el contacto', 'bad', e && e.message); }
+}
+function persistLocal() {
+  if (!S.local) return;
+  try {
+    localStorage.setItem('lfm_local', JSON.stringify({
+      contacts: Array.from(S.contacts.values()), meetings: Array.from(S.meetings.values()),
+      settings: S.settings, equipo: S.equipo, agendas: S.agendas, imports: S.imports,
+    }));
+  } catch (e) { /* almacenamiento no disponible */ }
+}
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem('lfm_local');
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    (d.contacts || []).forEach(c => S.contacts.set(c.id, c));
+    (d.meetings || []).forEach(m => S.meetings.set(m.id, m));
+    if (d.settings) S.settings = d.settings;
+    if (d.equipo) S.equipo = d.equipo;
+    if (d.agendas) S.agendas = d.agendas;
+    S.imports = d.imports || [];
+    return true;
+  } catch (e) { return false; }
+}
+
+/** Registra un evento en la línea de tiempo del contacto (§15, §46). */
+function logEvento(c, texto, opts) {
+  c.timeline = c.timeline || [];
+  c.timeline.push({ ts: Date.now(), texto, autor: (meUser() || {}).nombre || 'Sistema', tipo: (opts && opts.tipo) || 'accion', nota: (opts && opts.nota) || '' });
+  if (c.timeline.length > 120) c.timeline = c.timeline.slice(-120);
+}
+
+async function patchContact(id, patch, logTxt, logOpts) {
+  const c = S.contacts.get(id);
+  if (!c) return;
+  const next = { ...c, ...patch };
+  if (logTxt) logEvento(next, logTxt, logOpts);
+  await saveContact(next);
+  render();
+}
+
+/** Obtiene una capability del visor; null si no existe (p. ej. copia local del HTML). */
+async function useCap(name) {
+  try {
+    if (typeof claude === 'undefined' || !claude || typeof claude.use !== 'function') return null;
+    return await claude.use(name);
+  } catch (e) { return null; }
+}
+
+/* -------------------------------------------------------------- init db */
+async function initData() {
+  const db = await useCap('db');
+  S.db = db;
+  S.dbOk = !!db;
+  if (!db) {
+    S.local = true;
+    loadLocal();
+    S.ready = true;
+    setSync('local');
+    render();
+    return;
+  }
+  setSync('sync');
+  const onErr = e => { setSync('err'); if (e && e.code) console.warn('db', e.code, e.message); };
+
+  db.collection('contacts').onSnapshot(snap => {
+    for (const d of snap.docChanges()) {
+      if (d.type === 'removed') S.contacts.delete(d.doc.id);
+      else S.contacts.set(d.doc.id, { ...d.doc.data(), id: d.doc.id });
+    }
+    S.ready = true; setSync('ok'); render();
+  }, onErr);
+
+  db.collection('meetings').onSnapshot(snap => {
+    for (const d of snap.docChanges()) {
+      if (d.type === 'removed') S.meetings.delete(d.doc.id);
+      else S.meetings.set(d.doc.id, { ...d.doc.data(), id: d.doc.id });
+    }
+    render();
+  }, onErr);
+
+  db.collection('imports').orderBy('ts', 'desc').limit(40).onSnapshot(snap => {
+    S.imports = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    render();
+  }, onErr);
+
+  db.doc(DOC.settings).onSnapshot(s => { if (s.exists) { S.settings = { ...DEF_SETTINGS, ...s.data() }; render(); } }, onErr);
+  db.doc(DOC.equipo).onSnapshot(s => { if (s.exists && Array.isArray(s.data().items)) { S.equipo = s.data().items; render(); } }, onErr);
+  db.doc(DOC.agendas).onSnapshot(s => { if (s.exists && Array.isArray(s.data().items)) { S.agendas = s.data().items; render(); } }, onErr);
+
+  setTimeout(() => { if (!S.ready) { S.ready = true; render(); } }, 2500);
+}
+function setSync(mode) {
+  const dot = $('#syncDot'), txt = $('#syncTxt');
+  if (!dot) return;
+  const map = { ok: ['ok', 'en línea'], sync: ['neutral', 'sincronizando'], local: ['warn', 'solo este equipo'], err: ['bad', 'sin conexión'] };
+  const [cls, label] = map[mode] || map.sync;
+  dot.className = 'chip ' + cls + ' sm';
+  txt.textContent = label;
+}
+
+/* ------------------------------------------------------- tiempo real */
+async function initRoom() {
+  const room = await useCap('room');
+  if (!room) return;
+  S.room = room;
+  room.onPeers(ch => { S.peers = ch.peers.slice(); renderPresence(); });
+  room.on('actividad', msg => {
+    if (msg.isMe) return;
+    const d = msg.data || {};
+    if (d.texto) toast(String(d.texto).slice(0, 120), d.kind || '', String(d.sub || '').slice(0, 120));
+  });
+  announce();
+}
+function announce() {
+  if (!S.room) return;
+  const u = meUser();
+  S.room.presence({ nombre: u ? u.nombre : 'Invitado', repId: S.me || null, viendo: S.ui.openContact || null }).catch(() => { });
+}
+function broadcast(texto, kind, sub) { if (S.room) S.room.emit('actividad', { texto, kind: kind || '', sub: sub || '' }).catch(() => { }); }
+/** Otros usuarios mirando el mismo contacto (§30). */
+function peersEn(contactId) {
+  return S.peers.filter(p => !p.isMe && p.presence && p.presence.viendo === contactId && p.kind === 'viewer')
+    .map(p => String(p.presence.nombre || 'Alguien'));
+}
+
+/* ==========================================================================
+   IMPORTACIÓN INTELIGENTE
+   ========================================================================== */
+const CAMPOS_FUENTE = ['nombre', 'empresa', 'cargo', 'categoria', 'encargadoExcel', 'jueves', 'viernes'];
+const ALIAS = {
+  nombre: ['NOMBRE', 'NOMBRE COMPLETO', 'ASISTENTE', 'FULL NAME', 'NAME'],
+  empresa: ['EMPRESA', 'COMPANIA', 'COMPANY', 'ORGANIZACION'],
+  cargo: ['CARGO', 'PUESTO', 'TITLE', 'JOB TITLE', 'ROL'],
+  categoria: ['CATEGORIA', 'SECTOR', 'CATEGORY', 'VERTICAL'],
+  encargadoExcel: ['ENCARGADO', 'RESPONSABLE', 'OWNER'],
+  jueves: ['JUEVES', 'THURSDAY', 'DIA 1'],
+  viernes: ['VIERNES', 'FRIDAY', 'DIA 2'],
+};
+/** Mapea encabezados reales → campos, tolerando columnas repetidas o vacías. */
+function mapearColumnas(header) {
+  const map = {};
+  header.forEach((h, i) => {
+    const H = norm(h);
+    if (!H) return;
+    for (const [campo, alias] of Object.entries(ALIAS)) {
+      if (map[campo] != null) continue;              // la primera coincidencia gana
+      if (alias.some(a => a === H)) { map[campo] = i; return; }
+    }
+  });
+  header.forEach((h, i) => {
+    const H = norm(h);
+    if (!H) return;
+    for (const [campo, alias] of Object.entries(ALIAS)) {
+      if (map[campo] != null) continue;
+      if (alias.some(a => H.includes(a) || a.includes(H))) { map[campo] = i; return; }
+    }
+  });
+  return map;
+}
+function filaAContacto(row, map) {
+  const g = k => (map[k] != null ? String(row[map[k]] || '').trim() : '');
+  const o = {};
+  CAMPOS_FUENTE.forEach(k => o[k] = g(k));
+  o.nombre = o.nombre.replace(/\s+/g, ' ').trim();
+  o.empresa = o.empresa.replace(/\s+/g, ' ').trim();
+  o.cargo = o.cargo.replace(/\s+/g, ' ').trim();
+  o.categoria = o.categoria.replace(/\s+/g, ' ').trim();
+  return o;
+}
+const claveContacto = o => nameKey(o.nombre) + '||' + normCompany(o.empresa);
+
+/**
+ * Compara las filas entrantes contra la base y clasifica (§1, §3).
+ * NUNCA toca los campos operativos (§2).
+ */
+function analizarImportacion(filas) {
+  const existentes = listaContactos();
+  const porClave = new Map(), porToken = new Map();
+  existentes.forEach(c => {
+    const k = claveContacto(c);
+    if (!porClave.has(k)) porClave.set(k, c);
+    nameKey(c.nombre).split(' ').filter(t => t.length > 2).forEach(t => {
+      if (!porToken.has(t)) porToken.set(t, []);
+      porToken.get(t).push(c);
+    });
+  });
+
+  const res = { nuevos: [], actualizados: [], sinCambios: [], duplicados: [], incompletos: [], desaparecidos: [], total: filas.length };
+  const vistos = new Set();
+  const dentro = new Set();
+
+  for (const f of filas) {
+    if (!f.nombre && !f.empresa) continue;
+    const k = claveContacto(f);
+    // duplicado dentro del mismo archivo
+    if (vistos.has(k)) { res.duplicados.push({ fila: f, motivo: 'Aparece dos veces en el archivo', match: null }); continue; }
+    vistos.add(k);
+
+    let match = porClave.get(k) || null;
+    let motivoFuzzy = '';
+    if (!match) {
+      // candidatos: comparten al menos un apellido/nombre con la fila entrante
+      const tokens = nameKey(f.nombre).split(' ').filter(t => t.length > 2);
+      const cand = new Set();
+      tokens.forEach(t => (porToken.get(t) || []).forEach(c => cand.add(c)));
+      let best = null, bestScore = 0;
+      for (const c of cand) {
+        const sn = simName(f.nombre, c.nombre);
+        if (sn < 0.86) continue;
+        const se = simCompany(f.empresa, c.empresa);
+        const sc = sn * 0.6 + se * 0.4;
+        if (se >= 0.72 && sc > bestScore) { best = c; bestScore = sc; }
+      }
+      if (best) { match = best; motivoFuzzy = `Coincidencia aproximada (${Math.round(bestScore * 100)}%)`; }
+    }
+
+    const flags = calidadFlags(f);
+    if (match) {
+      dentro.add(match.id);
+      const cambios = [];
+      for (const campo of ['empresa', 'cargo', 'categoria', 'jueves', 'viernes', 'encargadoExcel']) {
+        const antes = String(match[campo] || '').trim(), ahora = String(f[campo] || '').trim();
+        if (!ahora) continue;                              // el Excel nunca borra
+        if (norm(antes) !== norm(ahora)) cambios.push({ campo, antes, ahora });
+      }
+      if (motivoFuzzy) res.duplicados.push({ fila: f, motivo: motivoFuzzy, match });
+      if (cambios.length) res.actualizados.push({ fila: f, match, cambios });
+      else if (!motivoFuzzy) res.sinCambios.push({ fila: f, match });
+    } else {
+      res.nuevos.push({ fila: f });
+    }
+    if (flags.length) res.incompletos.push({ fila: f, flags, match });
+  }
+  for (const c of existentes) if (!dentro.has(c.id) && c.origen !== 'manual') res.desaparecidos.push({ match: c });
+  return res;
+}
+
+/** Aplica la importación previsualizada. Solo el administrador. */
+async function aplicarImportacion(analisis, meta) {
+  const ahora = Date.now();
+  const nuevosDocs = [];
+  const peersPorEmpresa = new Map();
+  const contar = k => peersPorEmpresa.set(k, (peersPorEmpresa.get(k) || 0) + 1);
+  listaContactos().forEach(c => contar(c.empresaKey || ''));
+  analisis.nuevos.forEach(n => contar(normCompany(n.fila.empresa)));
+
+  for (const n of analisis.nuevos) {
+    const f = n.fila;
+    const empresaKey = normCompany(f.empresa);
+    const base = {
+      id: uid('c'), ...f,
+      nombreKey: nameKey(f.nombre), empresaKey,
+      responsable: null, estado: 'NUEVO', intentos: 0, ultimoContacto: null,
+      respuesta: '', email: '', telefono: '', notas: '', proximoSeguimiento: null,
+      meetingId: null, revisionCalidad: 'PENDIENTE', prioridadManual: null,
+      timeline: [], origen: 'excel', creado: ahora, updatedAt: ahora,
+    };
+    const sc = scoreContacto(base, peersPorEmpresa.get(empresaKey) || 1);
+    Object.assign(base, { score: sc.score, prioridad: sc.prioridad, seniority: sc.seniority, casos: sc.casos, breakdown: sc.breakdown, flags: calidadFlags(base) });
+    logEvento(base, 'Importado desde ' + (meta.archivo || 'Excel'), { tipo: 'import' });
+    nuevosDocs.push(base);
+  }
+
+  for (const u of analisis.actualizados) {
+    const c = { ...S.contacts.get(u.match.id) };
+    if (!c.id) continue;
+    u.cambios.forEach(ch => { c[ch.campo] = ch.ahora; });
+    c.empresaKey = normCompany(c.empresa);
+    c.nombreKey = nameKey(c.nombre);
+    const sc = scoreContacto(c, peersPorEmpresa.get(c.empresaKey) || 1);
+    Object.assign(c, { score: sc.score, prioridad: c.prioridadManual || sc.prioridad, seniority: sc.seniority, casos: sc.casos, breakdown: sc.breakdown, flags: calidadFlags(c) });
+    logEvento(c, 'Actualizado desde Excel: ' + u.cambios.map(x => x.campo).join(', '), { tipo: 'import', nota: u.cambios.map(x => `${x.campo}: "${x.antes}" → "${x.ahora}"`).join('\n') });
+    await saveContact(c);
+  }
+
+  for (const d of analisis.desaparecidos) {
+    const c = { ...S.contacts.get(d.match.id) };
+    if (!c.id || c.ausenteEnExcel) continue;
+    c.ausenteEnExcel = true;
+    logEvento(c, 'Ya no aparece en el Excel más reciente', { tipo: 'import' });
+    await saveContact(c);
+  }
+
+  // asignación equilibrada de los nuevos
+  const asign = asignarEquilibrado(nuevosDocs, listaContactos().concat(nuevosDocs), S.equipo);
+  for (const c of nuevosDocs) {
+    const rep = asign.get(c.id);
+    if (rep) { c.responsable = rep; c.estado = 'PENDIENTE'; logEvento(c, 'Asignado a ' + repName(rep), { tipo: 'asignacion' }); }
+    await saveContact(c);
+  }
+
+  const registro = {
+    id: uid('imp'), ts: ahora, archivo: meta.archivo || 'archivo.xlsx',
+    usuario: (meUser() || {}).nombre || 'Administrador', registros: analisis.total,
+    nuevos: analisis.nuevos.length, actualizados: analisis.actualizados.length,
+    duplicados: analisis.duplicados.length, incompletos: analisis.incompletos.length,
+    sinCambios: analisis.sinCambios.length, desaparecidos: analisis.desaparecidos.length,
+    reparto: S.equipo.filter(r => r.activo !== false).map(r => ({ rep: r.nombre, n: nuevosDocs.filter(c => c.responsable === r.id).length })),
+  };
+  if (S.db) { try { await S.db.doc('imports/' + registro.id).set(registro); } catch (e) { } }
+  else { S.imports.unshift(registro); persistLocal(); }
+
+  broadcast(`Se aplicó una importación: +${registro.nuevos} nuevos`, 'ok', registro.usuario);
+  return registro;
+}
+
+/** Recalcula score/prioridad de toda la base (tras cambiar reglas o datos). */
+async function recalcularTodo() {
+  const peers = new Map();
+  listaContactos().forEach(c => peers.set(c.empresaKey || '', (peers.get(c.empresaKey || '') || 0) + 1));
+  for (const c0 of listaContactos()) {
+    const c = { ...c0 };
+    const sc = scoreContacto(c, peers.get(c.empresaKey || '') || 1);
+    Object.assign(c, { score: sc.score, prioridad: c.prioridadManual || sc.prioridad, seniority: sc.seniority, casos: sc.casos, breakdown: sc.breakdown, flags: calidadFlags(c) });
+    await saveContact(c);
+  }
+}
+
+/* ==========================================================================
+   AGENDA
+   ========================================================================== */
+const hhmmToMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const minToHHMM = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+
+function slotsDe(agenda, diaId) {
+  const cfg = (agenda.dias || {})[diaId];
+  if (!cfg || cfg.activo === false) return [];
+  const paso = agenda.bloque || 15;
+  const out = [];
+  for (let t = hhmmToMin(cfg.inicio); t + paso <= hhmmToMin(cfg.fin); t += paso) {
+    const hhmm = minToHHMM(t);
+    const enAlmuerzo = cfg.almuerzoInicio && cfg.almuerzoFin && t >= hhmmToMin(cfg.almuerzoInicio) && t < hhmmToMin(cfg.almuerzoFin);
+    const bloqueado = (agenda.bloqueos || []).some(b => b.dia === diaId && b.hora === hhmm);
+    out.push({ hora: hhmm, min: t, bloqueado: enAlmuerzo || bloqueado, motivo: enAlmuerzo ? 'Almuerzo' : (bloqueado ? 'Bloqueado' : '') });
+  }
+  return out;
+}
+const slotId = (agendaId, dia, hora) => `${agendaId}__${dia}__${hora.replace(':', '')}`;
+const reunionEn = (agendaId, dia, hora) => S.meetings.get(slotId(agendaId, dia, hora)) || null;
+
+/** Reserva con lease cooperativo para evitar doble agenda (§23). */
+async function reservarSlot({ agendaId, dia, hora, contactId, duracion, notas }) {
+  const id = slotId(agendaId, dia, hora);
+  const c = S.contacts.get(contactId);
+  if (!c) throw new Error('Contacto no encontrado');
+  const data = {
+    id, agendaId, dia, hora, contactId,
+    contacto: c.nombre, empresa: c.empresa,
+    contactadoPor: c.responsable || S.me || null,
+    agendadoPor: S.me || null,
+    duracion: duracion || 15, notas: notas || '', ts: Date.now(),
+  };
+  if (S.db) {
+    const ref = S.db.doc('meetings/' + id);
+    const lease = await ref.acquire({ holder: S.me || 'anon', ttlMs: 8000 }).catch(() => ({ acquired: true }));
+    if (lease && lease.acquired === false) throw new Error('Este horario acaba de ser reservado por otro usuario.');
+    const snap = await ref.get();
+    if (snap.exists && snap.data() && snap.data().contactId) throw new Error('Este horario acaba de ser reservado por otro usuario.');
+    await ref.set(data);
+  } else {
+    if (S.meetings.has(id)) throw new Error('Este horario acaba de ser reservado por otro usuario.');
+  }
+  S.meetings.set(id, data);
+  persistLocal();
+
+  const next = { ...c, estado: 'AGENDADO', meetingId: id };
+  logEvento(next, `Reunión agendada · ${agendaNombre(agendaId)} · ${diaLabel(dia)} ${hora}`, { tipo: 'reunion' });
+  await saveContact(next);
+  broadcast(`${(meUser() || {}).nombre || 'Alguien'} agendó ${c.empresa || c.nombre}`, 'ok', `${agendaNombre(agendaId)} · ${diaLabel(dia)} ${hora}`);
+  return data;
+}
+async function liberarSlot(id) {
+  const m = S.meetings.get(id);
+  if (!m) return;
+  if (S.db) { try { await S.db.doc('meetings/' + id).delete(); } catch (e) { } }
+  S.meetings.delete(id);
+  const c = S.contacts.get(m.contactId);
+  if (c) {
+    const next = { ...c, meetingId: null, estado: c.estado === 'AGENDADO' ? 'POR AGENDAR' : c.estado };
+    logEvento(next, 'Reunión cancelada', { tipo: 'reunion' });
+    await saveContact(next);
+  }
+  persistLocal(); render();
+}
+const agendaNombre = id => (S.agendas.find(a => a.id === id) || {}).nombre || id;
+const diaLabel = id => (S.settings.dias.find(d => d.id === id) || {}).label || id;
+
+/* ==========================================================================
+   MÉTRICAS
+   ========================================================================== */
+function metricas(lista) {
+  const cs = lista || listaContactos();
+  const m = {
+    total: cs.length,
+    asignados: cs.filter(c => c.responsable).length,
+    contactados: cs.filter(esContactado).length,
+    respondieron: cs.filter(c => SET_RESPONDIO.has(c.estado)).length,
+    interesados: cs.filter(c => SET_INTERESADO.has(c.estado)).length,
+    propuesta: cs.filter(c => SET_PROPUESTA.has(c.estado)).length,
+    agendados: cs.filter(c => SET_AGENDADO.has(c.estado)).length,
+    realizadas: cs.filter(c => c.estado === 'REUNIÓN REALIZADA').length,
+    pendientes: cs.filter(c => !esContactado(c)).length,
+  };
+  m.tasaResp = pct(m.respondieron, m.contactados);
+  m.tasaReunion = pct(m.agendados, m.contactados);
+  return m;
+}
+/** Semáforo de seguimiento (§39). */
+function semaforo(c) {
+  if (!c.proximoSeguimiento) return null;
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const d = new Date(c.proximoSeguimiento); d.setHours(0, 0, 0, 0);
+  const diff = Math.round((d - hoy) / 86400000);
+  if (diff < 0) return { cls: 'bad', label: 'Atrasado', dias: diff };
+  if (diff === 0) return { cls: 'warn', label: 'Hoy', dias: 0 };
+  return { cls: 'ok', label: 'Al día', dias: diff };
+}
+/** Notificaciones internas (§38). */
+function notificaciones() {
+  const mine = listaContactos().filter(c => !S.me || c.responsable === S.me);
+  const out = [];
+  const prio = mine.filter(c => !esContactado(c) && (c.prioridad === 'MUY ALTA' || c.prioridad === 'ALTA')).length;
+  if (prio) out.push({ txt: `Tienes ${prio} contacto${prio > 1 ? 's' : ''} prioritario${prio > 1 ? 's' : ''} pendiente${prio > 1 ? 's' : ''}`, kind: 'hot', go: () => { S.ui.filtro = 'prioritarios'; go('mislista'); } });
+  const respSinReunion = mine.filter(c => SET_RESPONDIO.has(c.estado) && !SET_AGENDADO.has(c.estado) && c.estado !== 'NO INTERESADO').length;
+  if (respSinReunion) out.push({ txt: `${respSinReunion} respondieron pero aún no tienen reunión`, kind: 'warn', go: () => { S.ui.filtro = 'respondieron'; go('contactos'); } });
+  const atrasados = mine.filter(c => { const s = semaforo(c); return s && s.cls === 'bad'; }).length;
+  if (atrasados) out.push({ txt: `${atrasados} seguimiento${atrasados > 1 ? 's' : ''} atrasado${atrasados > 1 ? 's' : ''}`, kind: 'bad', go: () => go('seguimientos') });
+  const rev = listaContactos().filter(c => (c.flags || []).length && c.revisionCalidad === 'PENDIENTE').length;
+  if (rev && isAdmin()) out.push({ txt: `${rev} registros por revisar en calidad de datos`, kind: 'info', go: () => go('calidad') });
+  return out;
+}
+
+/* ==========================================================================
+   EXPORTACIÓN (§36)
+   ========================================================================== */
+function filasExport() {
+  const head = ['NOMBRE', 'EMPRESA', 'CARGO', 'CATEGORIA', 'ENCARGADO', 'JUEVES', 'VIERNES',
+    'PRIORIDAD', 'SCORE', 'RESPONSABLE', 'ESTADO', 'CONTACTADO', 'INTENTOS', 'FECHA DE CONTACTO',
+    'RESPONDIO', 'RESPUESTA', 'EMAIL', 'TELEFONO', 'REUNION', 'FECHA REUNION', 'HORA', 'AGENDA',
+    'NOTAS', 'PROXIMO SEGUIMIENTO', 'CALIDAD DE DATOS'];
+  const rows = [head];
+  for (const c of listaContactos().sort(by(x => -(x.score || 0)))) {
+    const m = c.meetingId ? S.meetings.get(c.meetingId) : null;
+    rows.push([
+      c.nombre || '', c.empresa || '', c.cargo || '', c.categoria || '', c.encargadoExcel || '',
+      c.jueves || '', c.viernes || '',
+      c.prioridad || '', c.score == null ? '' : c.score, repName(c.responsable), c.estado || '',
+      esContactado(c) ? 'SI' : 'NO', c.intentos || 0, c.ultimoContacto ? new Date(c.ultimoContacto).toLocaleString('es-CO') : '',
+      SET_RESPONDIO.has(c.estado) ? 'SI' : 'NO', c.respuesta || '', c.email || '', c.telefono || '',
+      m ? 'SI' : 'NO', m ? diaLabel(m.dia) : '', m ? m.hora : '', m ? agendaNombre(m.agendaId) : '',
+      (c.notas || '').replace(/\n/g, ' | '),
+      c.proximoSeguimiento ? new Date(c.proximoSeguimiento).toLocaleDateString('es-CO') : '',
+      (c.flags || []).join(' · ') || 'OK',
+    ]);
+  }
+  return rows;
+}
+function filasReuniones() {
+  const head = ['AGENDA', 'DIA', 'HORA', 'DURACION', 'EMPRESA', 'CONTACTO', 'CONTACTADO POR', 'AGENDADO POR', 'NOTAS'];
+  const rows = [head];
+  Array.from(S.meetings.values())
+    .sort((a, b) => (a.dia || '').localeCompare(b.dia || '') || (a.hora || '').localeCompare(b.hora || ''))
+    .forEach(m => rows.push([agendaNombre(m.agendaId), diaLabel(m.dia), m.hora, (m.duracion || 15) + ' min',
+      m.empresa || '', m.contacto || '', repName(m.contactadoPor), repName(m.agendadoPor), m.notas || '']));
+  return rows;
+}
+async function exportar(formato) {
+  const stamp = todayKey();
+  const nombre = (S.settings.evento.abrev || 'LFM') + '_ContactHub_' + stamp;
+  try {
+    if (formato === 'csv') {
+      const blob = new Blob(['﻿' + toCSV(filasExport())], { type: 'text/csv' });
+      await entregar(nombre + '.csv', blob);
+    } else {
+      const blob = writeXlsx([
+        { name: 'Asistentes', rows: filasExport() },
+        { name: 'Reuniones', rows: filasReuniones() },
+      ]);
+      await entregar(nombre + '.xlsx', blob);
+    }
+  } catch (e) {
+    if (e && e.code === 'declined') return;
+    toast('No se pudo exportar', 'bad', (e && e.message) || '');
+  }
+}
+async function entregar(filename, blob) {
+  if (!S.downloads) S.downloads = await useCap('downloads');
+  if (S.downloads) {
+    await S.downloads.save({ filename, data: blob });
+    toast('Archivo entregado', 'ok', filename);
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast('Descarga iniciada', 'ok', filename);
+}
+</script>
+<script>
+/* ============================================================================
+   40-views.js · navegación y vistas
+   ========================================================================== */
+
+const ICO = {
+  dashboard: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z"/>',
+  mislista: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.4"/><circle cx="4.5" cy="12" r="1.4"/><circle cx="4.5" cy="18" r="1.4"/>',
+  contactos: '<path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7" r="3.4"/><path d="M17 4.2a3.4 3.4 0 0 1 0 6.6M22 20v-1.5a4 4 0 0 0-3-3.8"/>',
+  empresas: '<path d="M3 21h18M5 21V6l7-3 7 3v15M9 10h2M9 14h2M15 10h2M15 14h2M11 21v-4h2v4"/>',
+  agenda: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  seguimientos: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  importar: '<path d="M12 3v11M8 10.5l4 3.5 4-3.5"/><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/>',
+  analytics: '<path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/>',
+  calidad: '<path d="M12 3 4 6.5v5c0 4.8 3.4 8.5 8 9.5 4.6-1 8-4.7 8-9.5v-5z"/><path d="m9.2 12 2 2 3.6-4"/>',
+  admin: '<circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-2.8-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1-2.7H3a2 2 0 1 1 0-4h.2A1.6 1.6 0 0 0 4.3 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 2.7 1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.4 1z"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+  bolt: '<path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  warn: '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17.2v.1"/>',
+  mail: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/>',
+  phone: '<path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.2 2 2 0 0 1 6 3"/>',
+};
+const ico = (n, size) => `<svg width="${size || 16}" height="${size || 16}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO[n] || ''}</svg>`;
+
+const NAV = [
+  { g: 'Operación', items: [
+    { id: 'dashboard', label: 'Dashboard' },
+    { id: 'mislista', label: 'Mis contactos' },
+    { id: 'contactos', label: 'Todos los contactos' },
+    { id: 'empresas', label: 'Empresas' },
+    { id: 'agenda', label: 'Agenda' },
+    { id: 'seguimientos', label: 'Seguimientos' },
+  ]},
+  { g: 'Gestión', items: [
+    { id: 'importar', label: 'Importar Excel', admin: true },
+    { id: 'analytics', label: 'Analytics' },
+    { id: 'calidad', label: 'Datos por revisar', admin: true },
+    { id: 'admin', label: 'Administración', admin: true },
+  ]},
+];
+const TITULOS = {
+  dashboard: 'Dashboard', mislista: 'Mis contactos', contactos: 'Todos los contactos',
+  empresas: 'Empresas', agenda: 'Agenda', seguimientos: 'Seguimientos',
+  importar: 'Importar Excel', analytics: 'Analytics', calidad: 'Datos por revisar', admin: 'Administración',
+};
+
+function go(view) {
+  S.view = view;
+  S.ui.sel.clear();
+  window.scrollTo({ top: 0 });
+  render();
+}
+
+/* ------------------------------------------------------------- chrome */
+function renderNav() {
+  const cs = listaContactos();
+  const counts = {
+    mislista: cs.filter(c => c.responsable === S.me && !esContactado(c)).length,
+    contactos: cs.length,
+    empresas: uniq(cs.map(c => c.empresaKey).filter(Boolean)).length,
+    agenda: S.meetings.size,
+    seguimientos: cs.filter(c => { const s = semaforo(c); return s && s.cls !== 'ok' && (!S.me || c.responsable === S.me); }).length,
+    calidad: cs.filter(c => (c.flags || []).length && c.revisionCalidad === 'PENDIENTE').length,
+  };
+  $('#nav').innerHTML = NAV.map(gr => {
+    const items = gr.items.filter(i => !i.admin || isAdmin());
+    if (!items.length) return '';
+    return `<div class="nav-group">${gr.g}</div>` + items.map(i => `
+      <button class="nav-item" data-go="${i.id}" ${S.view === i.id ? 'aria-current="page"' : ''}>
+        ${ico(i.id)}<span>${i.label}</span>
+        ${counts[i.id] ? `<span class="nav-count">${counts[i.id]}</span>` : ''}
+      </button>`).join('');
+  }).join('');
+
+  const bn = [['mislista', 'Míos'], ['contactos', 'Todos'], ['agenda', 'Agenda'], ['dashboard', 'Panel'], ['empresas', 'Empresas']];
+  $('#bottomnav').innerHTML = bn.map(([id, lb]) =>
+    `<button class="bn-item" data-go="${id}" ${S.view === id ? 'aria-current="page"' : ''}>${ico(id, 19)}<span>${lb}</span></button>`).join('');
+
+  const u = meUser();
+  $('#whoName').textContent = u ? u.nombre : 'Elegir usuario';
+  $('#whoRole').textContent = u ? ROLES[u.rol] : 'sin sesión';
+  $('#whoAv').outerHTML = `<span class="avatar" id="whoAv" style="background:${u ? colorFor(u.nombre) : 'var(--line-2)'}">${u ? esc(initials(u.nombre)) : '?'}</span>`;
+  $('#brandSub').textContent = S.settings.evento.nombre || 'AutenTIC';
+  $('#pageTitle').textContent = TITULOS[S.view] || '';
+  const n = notificaciones();
+  $('#bellDot').style.display = n.length ? 'block' : 'none';
+}
+function renderPresence() {
+  const box = $('#presenceBox');
+  if (box && S.ui.openContact) {
+    const p = peersEn(S.ui.openContact);
+    box.innerHTML = p.length ? `<div class="presence-note">${ico('warn', 15)} ${esc(p.join(', '))} ${p.length > 1 ? 'están' : 'está'} trabajando este contacto ahora mismo.</div>` : '';
+  }
+}
+
+/* ------------------------------------------------------------ helpers UI */
+const chipEstado = e => `<span class="chip ${(ESTADOS[e] || { cls: 'neutral' }).cls}"><span class="dot"></span>${esc(e || 'NUEVO')}</span>`;
+const chipPrio = p => `<span class="chip ${(PRIORIDADES[p] || PRIORIDADES.BAJA).cls} sm">${esc(p || 'BAJA')}</span>`;
+function scoreCell(c) {
+  const p = PRIORIDADES[c.prioridad] || PRIORIDADES.BAJA;
+  return `<span class="row" style="gap:7px"><span class="prio-bar prio-${(c.prioridad || 'baja').toLowerCase().replace(' ', '-')}"></span>
+    <span class="score" style="color:var(--${p.cls === 'neutral' ? 'text-3' : p.cls})">${c.score == null ? '—' : c.score}</span></span>`;
+}
+const dashIf = v => (v && String(v).trim()) ? esc(v) : '<span class="muted">Pendiente de validar</span>';
+
+/* ==========================================================================
+   FILTROS
+   ========================================================================== */
+const FILTROS = [
+  { id: 'prioritarios', label: 'Prioritarios', f: c => (c.prioridad === 'MUY ALTA' || c.prioridad === 'ALTA') && !esContactado(c) },
+  { id: 'sincontactar', label: 'Sin contactar', f: c => !esContactado(c) },
+  { id: 'hoy', label: 'Contactados hoy', f: c => c.ultimoContacto && todayKey(c.ultimoContacto) === todayKey() },
+  { id: 'sinrespuesta', label: 'Sin respuesta', f: c => c.estado === 'SIN RESPUESTA' },
+  { id: 'respondieron', label: 'Respondieron', f: c => SET_RESPONDIO.has(c.estado) },
+  { id: 'interesados', label: 'Interesados', f: c => SET_INTERESADO.has(c.estado) },
+  { id: 'poragendar', label: 'Por agendar', f: c => c.estado === 'POR AGENDAR' },
+  { id: 'agendados', label: 'Agendados', f: c => SET_AGENDADO.has(c.estado) },
+  { id: 'mios', label: 'Mis contactos', f: c => c.responsable === S.me },
+  { id: 'todos', label: 'Todos', f: () => true },
+];
+function contactosFiltrados(base) {
+  let cs = base || listaContactos();
+  const f = FILTROS.find(x => x.id === S.ui.filtro);
+  if (f) cs = cs.filter(f.f);
+  if (S.ui.fResp) cs = cs.filter(c => (c.responsable || '') === (S.ui.fResp === '__none__' ? '' : S.ui.fResp));
+  if (S.ui.fEstado) cs = cs.filter(c => c.estado === S.ui.fEstado);
+  if (S.ui.fSector) cs = cs.filter(c => norm(c.categoria) === S.ui.fSector);
+  if (S.ui.fPrio) cs = cs.filter(c => c.prioridad === S.ui.fPrio);
+  const q = norm(S.ui.q);
+  if (q) cs = cs.filter(c => norm(`${c.nombre} ${c.empresa} ${c.cargo} ${c.categoria} ${repName(c.responsable)} ${c.estado}`).includes(q));
+  const key = {
+    score: c => c.score || 0, nombre: c => norm(c.nombre), empresa: c => norm(c.empresa),
+    estado: c => ORDEN_ESTADO.indexOf(c.estado), responsable: c => norm(repName(c.responsable)),
+    ultimo: c => c.ultimoContacto || 0, sector: c => norm(c.categoria),
+  }[S.ui.sort] || (c => c.score || 0);
+  return cs.sort(by(key, S.ui.dir));
+}
+
+/* ==========================================================================
+   RENDER
+   ========================================================================== */
+function render() {
+  renderNav();
+  const v = $('#view');
+  if (!S.ready) return;
+  if (!S.me && listaContactos().length) { v.innerHTML = viewElegirUsuario(); return; }
+  const fn = {
+    dashboard: viewDashboard, mislista: viewMiLista, contactos: viewContactos,
+    empresas: viewEmpresas, agenda: viewAgenda, seguimientos: viewSeguimientos,
+    importar: viewImportar, analytics: viewAnalytics, calidad: viewCalidad, admin: viewAdmin,
+  }[S.view] || viewDashboard;
+  v.innerHTML = fn();
+  $('#pageSub').textContent = subtituloDe(S.view);
+  renderPresence();
+}
+function subtituloDe(view) {
+  const m = metricas();
+  if (view === 'dashboard') return `${m.total} asistentes · ${m.agendados} reuniones agendadas`;
+  if (view === 'mislista') { const mine = listaContactos().filter(c => c.responsable === S.me); const mm = metricas(mine); return `${mm.total} asignados · ${mm.pendientes} pendientes`; }
+  if (view === 'agenda') return `${S.meetings.size} reuniones · ${S.agendas.length} agendas`;
+  return '';
+}
+
+/* ------------------------------------------------------- elegir usuario */
+function viewElegirUsuario() {
+  return `<div class="card" style="max-width:520px;margin:6vh auto">
+    <div class="card-b" style="display:flex;flex-direction:column;gap:16px">
+      <div>
+        <div class="eyebrow">${esc(S.settings.evento.abrev || 'LFM')} Contact Hub</div>
+        <h2 style="font-size:21px;margin-top:5px">¿Quién eres?</h2>
+        <p class="dim tiny" style="margin-top:5px">Elige tu nombre para ver tus contactos y registrar tu actividad. Se guarda en este dispositivo.</p>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        ${S.equipo.filter(u => u.activo !== false).map(u => `
+          <button class="btn" data-setme="${u.id}" style="justify-content:flex-start;padding:11px 12px;gap:10px">
+            ${avatarHTML(u.nombre)}
+            <span style="text-align:left"><span style="display:block;font-weight:700">${esc(u.nombre)}</span>
+            <span class="tiny muted">${ROLES[u.rol] || u.rol}</span></span>
+          </button>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================== DASHBOARD */
+function kpiRow(m) {
+  return `<div class="kpis">
+    ${[['Contactos', m.total, `${m.asignados} asignados`],
+       ['Pendientes', m.pendientes, 'sin contactar'],
+       ['Contactados', m.contactados, 'al menos un intento'],
+       ['Respondieron', m.respondieron, `${m.tasaResp}% de respuesta`],
+       ['Reuniones', m.agendados, `${m.realizadas} realizadas`],
+       ['Conversión', m.tasaReunion + '%', 'contactado → reunión']]
+      .map(([l, v, f], i) => `<div class="kpi${i === 5 ? ' accent' : ''}"><div class="k-label">${l}</div><div class="k-val">${v}</div><div class="k-foot">${f}</div></div>`).join('')}
+  </div>`;
+}
+function funnelHTML(m) {
+  const pasos = [
+    ['Total asistentes', m.total], ['Asignados', m.asignados], ['Contactados', m.contactados],
+    ['Respondieron', m.respondieron], ['Interesados', m.interesados], ['Reunión propuesta', m.propuesta],
+    ['Reunión agendada', m.agendados], ['Reunión realizada', m.realizadas],
+  ];
+  const max = Math.max(1, m.total);
+  return `<div class="funnel">${pasos.map(([l, v]) => `
+    <div class="fn-row">
+      <div class="fn-label">${l}</div>
+      <div class="fn-track"><div class="fn-fill" style="width:${Math.max(0.6, (v / max) * 100)}%"></div><span class="fn-pct">${pct(v, max)}%</span></div>
+      <div class="fn-val">${v}</div>
+    </div>`).join('')}</div>`;
+}
+function tablaPorComercial() {
+  const rows = S.equipo.filter(u => u.activo !== false).map(u => {
+    const cs = listaContactos().filter(c => c.responsable === u.id);
+    const m = metricas(cs);
+    return { u, m };
+  }).sort((a, b) => b.m.agendados - a.m.agendados || b.m.respondieron - a.m.respondieron);
+  const maxA = Math.max(1, ...rows.map(r => r.m.total));
+  return `<div class="tbl-wrap"><table class="tbl" style="min-width:640px">
+    <thead><tr><th>Comercial</th><th>Asignados</th><th>Contactados</th><th>Respondieron</th><th>Agendados</th><th>% respuesta</th><th>Pendientes</th></tr></thead>
+    <tbody>${rows.map(({ u, m }) => `
+      <tr data-rep="${u.id}">
+        <td><span class="row">${avatarHTML(u.nombre, 'sm')}<b>${esc(u.nombre)}</b></span></td>
+        <td><span class="row" style="gap:8px"><span class="mono">${m.total}</span><span class="minibar" style="width:56px"><i style="width:${(m.total / maxA) * 100}%"></i></span></span></td>
+        <td class="mono">${m.contactados}</td><td class="mono">${m.respondieron}</td>
+        <td class="mono"><b>${m.agendados}</b></td>
+        <td class="mono">${m.tasaResp}%</td>
+        <td class="mono">${m.pendientes}</td>
+      </tr>`).join('')}
+    </tbody></table></div>`;
+}
+function tablaPorSector() {
+  const map = new Map();
+  for (const c of listaContactos()) {
+    const k = norm(c.categoria) || 'SIN CATEGORÍA';
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(c);
+  }
+  const rows = Array.from(map.entries()).map(([k, cs]) => ({ k, label: sectorInfo(k).label, m: metricas(cs) }))
+    .sort((a, b) => b.m.agendados - a.m.agendados || b.m.total - a.m.total);
+  const maxT = Math.max(1, ...rows.map(r => r.m.total));
+  return `<div class="tbl-wrap"><table class="tbl" style="min-width:640px">
+    <thead><tr><th>Sector</th><th>Contactos</th><th>Contactados</th><th>Respuestas</th><th>Reuniones</th><th>% respuesta</th><th>Conversión</th></tr></thead>
+    <tbody>${rows.map(r => `
+      <tr data-sector="${esc(r.k)}">
+        <td><b>${esc(r.label)}</b></td>
+        <td><span class="row" style="gap:8px"><span class="mono">${r.m.total}</span><span class="minibar" style="width:52px"><i style="width:${(r.m.total / maxT) * 100}%"></i></span></span></td>
+        <td class="mono">${r.m.contactados}</td><td class="mono">${r.m.respondieron}</td>
+        <td class="mono"><b>${r.m.agendados}</b></td><td class="mono">${r.m.tasaResp}%</td><td class="mono">${r.m.tasaReunion}%</td>
+      </tr>`).join('')}
+    </tbody></table></div>`;
+}
+/** Recomendación dinámica (§27): sectores que convierten por encima del promedio. */
+function recomendacionDinamica() {
+  const global = metricas();
+  if (global.contactados < 12) return '';
+  const map = new Map();
+  for (const c of listaContactos()) { const k = norm(c.categoria); if (!map.has(k)) map.set(k, []); map.get(k).push(c); }
+  let best = null;
+  for (const [k, cs] of map) {
+    const m = metricas(cs);
+    if (m.contactados < 5) continue;
+    const ratio = global.tasaReunion ? m.tasaReunion / global.tasaReunion : 0;
+    const pend = cs.filter(c => !esContactado(c)).length;
+    if (ratio > 1.35 && pend > 0 && (!best || ratio > best.ratio)) best = { k, ratio, pend, label: sectorInfo(k).label };
+  }
+  if (!best) return '';
+  return `<div class="banner warn" style="align-items:center">
+    ${ico('bolt', 16)}
+    <div><b>${esc(best.label)}</b> está convirtiendo ${best.ratio.toFixed(1)}× por encima del promedio.
+    Recomendamos priorizar los ${best.pend} contactos pendientes de este segmento.
+    <button class="btn sm" style="margin-left:8px" data-prio-sector="${esc(best.k)}">Ver pendientes</button></div>
+  </div>`;
+}
+
+function viewDashboard() {
+  const m = metricas();
+  const notis = notificaciones();
+  const prox = Array.from(S.meetings.values()).sort((a, b) => (a.dia || '').localeCompare(b.dia || '') || (a.hora || '').localeCompare(b.hora || '')).slice(0, 6);
+  return `<div class="stack">
+    ${listaContactos().length === 0 ? bannerVacio() : ''}
+    ${kpiRow(m)}
+    ${recomendacionDinamica()}
+    ${notis.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+      ${notis.map((n, i) => `<button class="card" data-noti="${i}" style="text-align:left;padding:11px 13px;display:flex;gap:9px;align-items:flex-start">
+        <span class="chip ${n.kind} sm" style="margin-top:1px"><span class="dot"></span></span>
+        <span style="font-size:12.5px;font-weight:600;line-height:1.4">${esc(n.txt)}</span></button>`).join('')}
+    </div>` : ''}
+    <div class="split">
+      <div class="stack">
+        <div class="card"><div class="card-h"><h3>Embudo comercial</h3><span class="card-sub">de asistente a reunión</span></div>
+          <div class="card-b">${funnelHTML(m)}</div></div>
+        <div class="card"><div class="card-h"><h3>Desempeño por comercial</h3><span class="card-sub">seguimiento operativo</span></div>
+          ${tablaPorComercial()}</div>
+        <div class="card"><div class="card-h"><h3>Resultados por sector</h3><span class="card-sub">dónde está respondiendo el mercado</span></div>
+          ${tablaPorSector()}</div>
+      </div>
+      <div class="stack">
+        <div class="card"><div class="card-h"><h3>Próximas reuniones</h3><button class="btn sm ghost" data-go="agenda">Ver agenda</button></div>
+          <div class="card-b" style="padding:8px">
+            ${prox.length ? prox.map(mt => `
+              <button class="row" data-open="${esc(mt.contactId)}" style="width:100%;padding:8px 9px;border-radius:9px;text-align:left">
+                <span class="mono tiny" style="min-width:74px;color:var(--text-3)">${esc(diaLabel(mt.dia))} ${esc(mt.hora)}</span>
+                <span style="min-width:0;flex:1">
+                  <span class="trunc" style="display:block;font-weight:650;font-size:13px">${esc(mt.empresa || mt.contacto)}</span>
+                  <span class="tiny muted trunc" style="display:block">${esc(agendaNombre(mt.agendaId))} · ${esc(repName(mt.contactadoPor))}</span>
+                </span></button>`).join('')
+              : '<div class="empty" style="padding:26px"><p>Aún no hay reuniones agendadas.</p></div>'}
+          </div></div>
+        <div class="card"><div class="card-h"><h3>Reparto de la base</h3></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:9px">
+            ${S.equipo.filter(u => u.activo !== false).map(u => {
+              const n = listaContactos().filter(c => c.responsable === u.id).length;
+              const mx = Math.max(1, ...S.equipo.map(x => listaContactos().filter(c => c.responsable === x.id).length));
+              return `<div class="row" style="gap:9px">${avatarHTML(u.nombre, 'sm')}
+                <span style="flex:1;min-width:0"><span class="trunc" style="display:block;font-size:12.5px;font-weight:600">${esc(u.nombre)}</span>
+                <span class="minibar" style="margin-top:3px"><i style="width:${(n / mx) * 100}%"></i></span></span>
+                <span class="mono tiny">${n}</span></div>`;
+            }).join('')}
+            ${listaContactos().filter(c => !c.responsable).length ? `<div class="tiny muted">${listaContactos().filter(c => !c.responsable).length} sin asignar</div>` : ''}
+          </div></div>
+      </div>
+    </div>
+  </div>`;
+}
+function bannerVacio() {
+  return `<div class="card"><div class="card-b" style="text-align:center;padding:32px">
+    <h3 style="font-size:17px">Todavía no hay asistentes cargados</h3>
+    <p class="dim" style="margin:7px auto 15px;max-width:46ch">Sube el Excel de asistentes para empezar. La app compara cada carga contra la base y nunca borra el trabajo comercial.</p>
+    <button class="btn primary" data-go="importar">${ico('importar')} Importar Excel</button>
+  </div></div>`;
+}
+
+/* ================================================================ MI LISTA */
+function viewMiLista() {
+  const u = meUser();
+  if (!u) return viewElegirUsuario();
+  const mine = listaContactos().filter(c => c.responsable === S.me);
+  const m = metricas(mine);
+  const pendientes = mine.filter(c => !esContactado(c)).sort(by(c => c.score || 0, 'desc'));
+  return `<div class="stack">
+    <div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+      <div><div class="eyebrow">Tu progreso</div><h2 style="font-size:22px;margin-top:3px">Hola ${esc(u.nombre)}</h2></div>
+      <div class="kpis" style="border-radius:var(--r)">
+        ${[['Asignados', m.total], ['Contactados', m.contactados], ['Respondieron', m.respondieron], ['Reuniones', m.agendados], ['Pendientes', m.pendientes]]
+          .map(([l, v]) => `<div class="kpi"><div class="k-label">${l}</div><div class="k-val">${v}</div></div>`).join('')}
+      </div>
+      ${pendientes.length ? `<button class="bignext" id="siguiente">${ico('bolt', 18)} Siguiente contacto</button>` : `<div class="banner ok">${ico('check', 15)} No te quedan contactos pendientes. Buen trabajo.</div>`}
+    </div></div>
+
+    <div class="card">
+      <div class="card-h"><h3>Contacta estos primero</h3><span class="card-sub">mayor score, aún sin contactar</span></div>
+      <div class="card-b" style="padding:8px;display:flex;flex-direction:column;gap:2px">
+        ${pendientes.slice(0, 14).map(c => `
+          <button class="row" data-open="${c.id}" style="width:100%;padding:9px 10px;border-radius:10px;text-align:left;gap:11px">
+            <span class="prio-bar prio-${(c.prioridad || 'baja').toLowerCase().replace(' ', '-')}" style="min-height:30px"></span>
+            <span class="score" style="min-width:26px;color:var(--${(PRIORIDADES[c.prioridad] || PRIORIDADES.BAJA).cls})">${c.score}</span>
+            <span style="flex:1;min-width:0">
+              <span class="trunc" style="display:block;font-weight:680;font-size:13.5px">${esc(c.nombre)}</span>
+              <span class="tiny muted trunc" style="display:block">${esc(c.empresa)} · ${esc(c.cargo || 'Cargo pendiente de validar')}</span>
+            </span>
+            ${chipPrio(c.prioridad)}
+          </button>`).join('') || '<div class="empty"><p>Nada pendiente por ahora.</p></div>'}
+      </div>
+    </div>
+    ${mine.length ? `<div class="card"><div class="card-h"><h3>Toda mi lista</h3><span class="card-sub">${mine.length} contactos</span></div>
+      ${tablaContactos(mine.sort(by(c => c.score || 0, 'desc')))}</div>` : ''}
+  </div>`;
+}
+
+/* =============================================================== CONTACTOS */
+function barraFiltros() {
+  const cs = listaContactos();
+  const sectores = uniq(cs.map(c => norm(c.categoria)).filter(Boolean)).sort();
+  return `<div class="stack" style="gap:10px">
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <div class="search-wrap" style="flex:1;min-width:210px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="field" id="qInput" placeholder="Buscar por nombre, empresa, cargo…" value="${esc(S.ui.q)}">
+      </div>
+      <select class="field" id="fResp" style="width:auto;min-width:132px">
+        <option value="">Responsable: todos</option>
+        <option value="__none__" ${S.ui.fResp === '__none__' ? 'selected' : ''}>Sin asignar</option>
+        ${S.equipo.map(u => `<option value="${u.id}" ${S.ui.fResp === u.id ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}
+      </select>
+      <select class="field" id="fEstado" style="width:auto;min-width:126px">
+        <option value="">Estado: todos</option>
+        ${ORDEN_ESTADO.map(e => `<option value="${esc(e)}" ${S.ui.fEstado === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}
+      </select>
+      <select class="field" id="fSector" style="width:auto;min-width:126px">
+        <option value="">Sector: todos</option>
+        ${sectores.map(s => `<option value="${esc(s)}" ${S.ui.fSector === s ? 'selected' : ''}>${esc(sectorInfo(s).label)}</option>`).join('')}
+      </select>
+      <select class="field" id="fPrio" style="width:auto;min-width:118px">
+        <option value="">Prioridad</option>
+        ${Object.keys(PRIORIDADES).map(p => `<option value="${p}" ${S.ui.fPrio === p ? 'selected' : ''}>${p}</option>`).join('')}
+      </select>
+      <button class="btn" data-export="xlsx">${ico('importar', 15)} Exportar</button>
+    </div>
+    <div class="pillbar">
+      ${FILTROS.map(f => {
+        const n = listaContactos().filter(f.f).length;
+        return `<button class="pill" data-filtro="${f.id}" aria-pressed="${S.ui.filtro === f.id}">${f.label}<span class="n">${n}</span></button>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+function tablaContactos(lista) {
+  const cols = [['prio', 'Prioridad', 'score'], ['nombre', 'Nombre', 'nombre'], ['empresa', 'Empresa', 'empresa'],
+    ['cargo', 'Cargo', null], ['sector', 'Sector', 'sector'], ['resp', 'Responsable', 'responsable'],
+    ['estado', 'Estado', 'estado'], ['ultimo', 'Últ. contacto', 'ultimo'], ['reunion', 'Reunión', null]];
+  if (!lista.length) return `<div class="empty"><h4>Sin resultados</h4><p>Ajusta los filtros o la búsqueda para ver contactos.</p></div>`;
+  const vis = lista.slice(0, 400);
+  return `<div class="tbl-wrap"><table class="tbl">
+    <thead><tr>
+      <th class="col-check"><input type="checkbox" id="selAll" ${S.ui.sel.size && S.ui.sel.size === vis.length ? 'checked' : ''}></th>
+      ${cols.map(([k, l, s]) => `<th ${s ? `class="sortable" data-sort="${s}"` : ''}>${l}${S.ui.sort === s ? (S.ui.dir === 'desc' ? ' ↓' : ' ↑') : ''}</th>`).join('')}
+    </tr></thead>
+    <tbody>${vis.map(c => {
+      const mt = c.meetingId ? S.meetings.get(c.meetingId) : null;
+      const sem = semaforo(c);
+      return `<tr data-open="${c.id}" class="${S.ui.sel.has(c.id) ? 'sel' : ''}">
+        <td class="col-check"><input type="checkbox" data-sel="${c.id}" ${S.ui.sel.has(c.id) ? 'checked' : ''}></td>
+        <td>${scoreCell(c)}</td>
+        <td><div class="cell-name trunc" style="max-width:190px">${esc(c.nombre)}</div>
+            ${(c.flags || []).length ? `<div class="cell-sub">${ico('warn', 10)} ${esc((c.flags || [])[0])}</div>` : ''}</td>
+        <td><div class="trunc" style="max-width:180px">${dashIf(c.empresa)}</div></td>
+        <td><div class="trunc cell-sub" style="max-width:180px">${dashIf(c.cargo)}</div></td>
+        <td><span class="chip outline sm">${esc(sectorInfo(c.categoria).label)}</span></td>
+        <td>${c.responsable ? `<span class="row" style="gap:6px">${avatarHTML(repName(c.responsable), 'sm')}<span class="tiny">${esc(repName(c.responsable))}</span></span>` : '<span class="tiny muted">Sin asignar</span>'}</td>
+        <td>${chipEstado(c.estado)}</td>
+        <td><span class="tiny ${sem && sem.cls === 'bad' ? '' : 'muted'}" ${sem && sem.cls === 'bad' ? 'style="color:var(--bad);font-weight:650"' : ''}>${c.ultimoContacto ? fmtAgo(c.ultimoContacto) : '—'}</span></td>
+        <td>${mt ? `<span class="chip ok sm">${esc(diaLabel(mt.dia))} ${esc(mt.hora)}</span>` : '<span class="tiny muted">—</span>'}</td>
+      </tr>`;
+    }).join('')}</tbody></table>
+    ${lista.length > vis.length ? `<div class="tiny muted" style="padding:10px 12px">Mostrando ${vis.length} de ${lista.length}. Refina la búsqueda para ver el resto.</div>` : ''}
+  </div>`;
+}
+function viewContactos() {
+  const lista = contactosFiltrados();
+  return `<div class="stack">
+    ${barraFiltros()}
+    ${S.ui.sel.size ? `<div class="card"><div class="card-b" style="padding:10px 13px;display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+      <b class="tiny">${S.ui.sel.size} seleccionados</b>
+      <select class="field" id="bulkResp" style="width:auto"><option value="">Reasignar a…</option>
+        ${S.equipo.filter(u => u.activo !== false).map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('')}</select>
+      <select class="field" id="bulkEstado" style="width:auto"><option value="">Cambiar estado…</option>
+        ${ORDEN_ESTADO.map(e => `<option value="${esc(e)}">${esc(e)}</option>`).join('')}</select>
+      <button class="btn ghost sm" id="bulkClear">Quitar selección</button>
+    </div></div>` : ''}
+    <div class="card">${tablaContactos(lista)}</div>
+  </div>`;
+}
+
+/* ================================================================ EMPRESAS */
+function agruparEmpresas() {
+  const map = new Map();
+  for (const c of listaContactos()) {
+    const k = c.empresaKey || normCompany(c.empresa) || '(sin empresa)';
+    if (!map.has(k)) map.set(k, { key: k, nombre: c.empresa, items: [] });
+    map.get(k).items.push(c);
+  }
+  return Array.from(map.values()).map(g => {
+    g.items.sort(by(c => c.score || 0, 'desc'));
+    g.principal = g.items[0];
+    g.m = metricas(g.items);
+    g.tieneReunion = g.items.some(c => c.meetingId);
+    g.score = Math.max(...g.items.map(c => c.score || 0));
+    return g;
+  }).sort((a, b) => b.items.length - a.items.length || b.score - a.score);
+}
+function viewEmpresas() {
+  const q = norm(S.ui.q);
+  let gs = agruparEmpresas();
+  if (q) gs = gs.filter(g => norm(g.nombre).includes(q) || g.items.some(c => norm(c.nombre).includes(q)));
+  return `<div class="stack">
+    <div class="search-wrap" style="max-width:380px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="field" id="qInput" placeholder="Buscar empresa…" value="${esc(S.ui.q)}">
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(310px,1fr))">
+      ${gs.slice(0, 120).map(g => `
+        <div class="card">
+          <div class="card-h" style="align-items:flex-start">
+            <div style="min-width:0">
+              <h3 class="trunc">${dashIf(g.nombre)}</h3>
+              <div class="card-sub">${g.items.length} asistente${g.items.length > 1 ? 's' : ''} · ${esc(sectorInfo(g.principal.categoria).label)}</div>
+            </div>
+            ${g.tieneReunion ? '<span class="chip ok sm">Con reunión</span>' : chipPrio(g.principal.prioridad)}
+          </div>
+          <div class="card-b" style="padding:9px;display:flex;flex-direction:column;gap:1px">
+            ${g.items.slice(0, 5).map((c, i) => `
+              <button class="row" data-open="${c.id}" style="width:100%;padding:7px 8px;border-radius:8px;text-align:left;gap:9px">
+                <span class="score" style="min-width:22px;color:var(--${(PRIORIDADES[c.prioridad] || PRIORIDADES.BAJA).cls})">${c.score}</span>
+                <span style="flex:1;min-width:0">
+                  <span class="trunc" style="display:block;font-weight:650;font-size:12.5px">${esc(c.nombre)}${i === 0 ? ' <span class="chip accent sm" style="margin-left:4px">Contactar primero</span>' : ''}</span>
+                  <span class="tiny muted trunc" style="display:block">${dashIf(c.cargo)}</span>
+                </span>
+                ${chipEstado(c.estado).replace('chip ', 'chip sm ')}
+              </button>`).join('')}
+            ${g.items.length > 5 ? `<div class="tiny muted" style="padding:5px 8px">+${g.items.length - 5} más</div>` : ''}
+          </div>
+          ${g.tieneReunion ? `<div style="padding:0 13px 12px"><div class="banner warn" style="padding:7px 10px">${ico('warn', 14)} Ya existe reunión programada con esta empresa. Evita mensajes duplicados.</div></div>` : ''}
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ================================================================== AGENDA */
+function viewAgenda() {
+  const dia = S.ui.agendaDia;
+  const cols = S.agendas;
+  const horas = uniq(cols.flatMap(a => slotsDe(a, dia).map(s => s.hora))).sort();
+  const misReuniones = Array.from(S.meetings.values()).filter(m => m.dia === dia);
+  return `<div class="stack">
+    <div class="row" style="gap:9px;flex-wrap:wrap">
+      <div class="seg">${S.settings.dias.map(d => `<button data-dia="${d.id}" aria-pressed="${dia === d.id}">${esc(d.label)}${d.fecha ? ' · ' + esc(d.fecha) : ''}</button>`).join('')}</div>
+      <span class="chip neutral">${misReuniones.length} reuniones este día</span>
+      <div style="margin-left:auto" class="btn-row">
+        <button class="btn" data-export="reuniones">${ico('importar', 15)} Exportar agenda</button>
+        ${isAdmin() ? `<button class="btn" data-go="admin">${ico('admin', 15)} Configurar agendas</button>` : ''}
+      </div>
+    </div>
+    <div class="card agenda-grid">
+      ${horas.length ? `<table class="cal">
+        <thead><tr><th class="t-col">Hora</th>${cols.map(a => `<th>${esc(a.nombre)}</th>`).join('')}</tr></thead>
+        <tbody>${horas.map(h => `<tr>
+          <td class="t-col">${h}</td>
+          ${cols.map(a => {
+            const s = slotsDe(a, dia).find(x => x.hora === h);
+            if (!s) return '<td></td>';
+            if (s.bloqueado) return `<td><span class="slot blocked">${esc(s.motivo)}</span></td>`;
+            const mt = reunionEn(a.id, dia, h);
+            if (mt) return `<td><button class="slot busy" data-meeting="${esc(mt.id)}">
+              <span class="s-emp trunc">${esc(mt.empresa || mt.contacto || '')}</span>
+              <span class="s-sub trunc">${esc(mt.contacto || '')} · ${esc(repName(mt.contactadoPor))}</span></button></td>`;
+            return `<td><button class="slot free" data-slot="${a.id}|${dia}|${h}">Disponible</button></td>`;
+          }).join('')}
+        </tr>`).join('')}</tbody></table>`
+      : `<div class="empty"><h4>Este día no tiene horarios configurados</h4><p>Actívalo desde Administración → Agendas.</p></div>`}
+    </div>
+    <div class="card"><div class="card-h"><h3>Reuniones por comercial</h3><span class="card-sub">quién consiguió cada reunión</span></div>
+      <div class="card-b" style="display:flex;gap:8px;flex-wrap:wrap">
+        ${S.equipo.filter(u => u.activo !== false).map(u => {
+          const n = Array.from(S.meetings.values()).filter(m => m.contactadoPor === u.id).length;
+          return `<span class="chip ${n ? 'accent' : 'outline'}">${esc(u.nombre)} · ${n}</span>`;
+        }).join('')}
+      </div></div>
+  </div>`;
+}
+
+/* =========================================================== SEGUIMIENTOS */
+function viewSeguimientos() {
+  const cs = listaContactos().filter(c => c.proximoSeguimiento && (!S.me || isAdmin() || c.responsable === S.me))
+    .sort(by(c => c.proximoSeguimiento, 'asc'));
+  const g = { bad: [], warn: [], ok: [] };
+  cs.forEach(c => { const s = semaforo(c); if (s) g[s.cls].push(c); });
+  const bloque = (titulo, arr, cls, sub) => `
+    <div class="card"><div class="card-h"><h3>${titulo}</h3><span class="chip ${cls} sm">${arr.length}</span><span class="card-sub" style="margin-left:auto">${sub}</span></div>
+    <div class="card-b" style="padding:8px;display:flex;flex-direction:column;gap:1px">
+      ${arr.length ? arr.map(c => `<button class="row" data-open="${c.id}" style="width:100%;padding:8px 9px;border-radius:9px;text-align:left;gap:10px">
+        <span style="flex:1;min-width:0"><span class="trunc" style="display:block;font-weight:650;font-size:13px">${esc(c.nombre)}</span>
+        <span class="tiny muted trunc" style="display:block">${esc(c.empresa)} · ${esc(repName(c.responsable))}</span></span>
+        <span class="tiny mono">${fmtD(c.proximoSeguimiento)}</span>${chipEstado(c.estado).replace('chip ', 'chip sm ')}</button>`).join('')
+      : '<div class="empty" style="padding:20px"><p>Nada aquí.</p></div>'}
+    </div></div>`;
+  return `<div class="stack">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+      ${bloque('Atrasados', g.bad, 'bad', 'la fecha ya pasó')}
+      ${bloque('Para hoy', g.warn, 'warn', 'toca hoy')}
+      ${bloque('Al día', g.ok, 'ok', 'programados')}
+    </div>
+  </div>`;
+}
+
+/* ================================================================ CALIDAD */
+function viewCalidad() {
+  const cs = listaContactos().filter(c => (c.flags || []).length).sort(by(c => c.revisionCalidad === 'PENDIENTE' ? 0 : 1));
+  const dups = detectarDuplicados();
+  return `<div class="stack">
+    <div class="banner info">${ico('warn', 15)} <div>Estos registros vienen incompletos o sospechosos desde el archivo original. <b>La app nunca inventa información</b>: los campos faltantes se muestran como “Pendiente de validar”.</div></div>
+    <div class="card">
+      <div class="card-h"><h3>Registros por revisar</h3><span class="chip warn sm">${cs.filter(c => c.revisionCalidad === 'PENDIENTE').length} pendientes</span></div>
+      <div class="tbl-wrap"><table class="tbl" style="min-width:760px">
+        <thead><tr><th>Nombre</th><th>Empresa</th><th>Cargo</th><th>Problemas detectados</th><th>Estado</th><th></th></tr></thead>
+        <tbody>${cs.map(c => `<tr data-open="${c.id}">
+          <td class="cell-name">${esc(c.nombre)}</td><td>${dashIf(c.empresa)}</td><td class="cell-sub">${dashIf(c.cargo)}</td>
+          <td>${(c.flags || []).map(f => `<span class="chip warn sm" style="margin:1px 2px 1px 0">${esc(f)}</span>`).join('')}</td>
+          <td>${c.revisionCalidad === 'VALIDADO' ? '<span class="chip ok sm">Validado</span>' : c.revisionCalidad === 'CORREGIDO' ? '<span class="chip info sm">Corregido</span>' : '<span class="chip neutral sm">Pendiente</span>'}</td>
+          <td><span class="btn-row" style="flex-wrap:nowrap">
+            <button class="btn sm" data-qual="${c.id}|CORREGIDO">Corregido</button>
+            <button class="btn sm" data-qual="${c.id}|VALIDADO">Validar</button></span></td>
+        </tr>`).join('') || '<tr><td colspan="6"><div class="empty"><p>No hay registros con problemas detectados.</p></div></td></tr>'}
+        </tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Posibles duplicados</h3><span class="chip warn sm">${dups.length}</span><span class="card-sub" style="margin-left:auto">nombre y empresa muy parecidos</span></div>
+      <div class="card-b" style="padding:9px;display:flex;flex-direction:column;gap:7px">
+        ${dups.length ? dups.slice(0, 40).map(([a, b, s]) => `
+          <div class="row" style="gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex-wrap:wrap">
+            <button class="row" data-open="${a.id}" style="gap:7px;flex:1;min-width:190px;text-align:left">
+              <span style="min-width:0"><span class="trunc" style="display:block;font-weight:650;font-size:12.5px">${esc(a.nombre)}</span>
+              <span class="tiny muted trunc" style="display:block">${esc(a.empresa)}</span></span></button>
+            <span class="chip outline sm">${Math.round(s * 100)}% similar</span>
+            <button class="row" data-open="${b.id}" style="gap:7px;flex:1;min-width:190px;text-align:left">
+              <span style="min-width:0"><span class="trunc" style="display:block;font-weight:650;font-size:12.5px">${esc(b.nombre)}</span>
+              <span class="tiny muted trunc" style="display:block">${esc(b.empresa)}</span></span></button>
+          </div>`).join('') : '<div class="empty" style="padding:20px"><p>Sin duplicados detectados.</p></div>'}
+      </div>
+    </div>
+  </div>`;
+}
+function detectarDuplicados() {
+  const cs = listaContactos(), out = [];
+  const porInicial = new Map();
+  cs.forEach(c => { const k = nameKey(c.nombre).slice(0, 3); if (!porInicial.has(k)) porInicial.set(k, []); porInicial.get(k).push(c); });
+  for (const grupo of porInicial.values()) {
+    for (let i = 0; i < grupo.length; i++) for (let j = i + 1; j < grupo.length; j++) {
+      const sn = simName(grupo[i].nombre, grupo[j].nombre);
+      if (sn < 0.85) continue;
+      const se = simCompany(grupo[i].empresa, grupo[j].empresa);
+      if (sn * 0.6 + se * 0.4 >= 0.85) out.push([grupo[i], grupo[j], sn * 0.6 + se * 0.4]);
+    }
+  }
+  return out.sort((a, b) => b[2] - a[2]);
+}
+
+/* ============================================================== ANALYTICS */
+function viewAnalytics() {
+  const m = metricas();
+  return `<div class="stack">
+    ${kpiRow(m)}
+    <div class="card"><div class="card-h"><h3>Embudo</h3></div><div class="card-b">${funnelHTML(m)}</div></div>
+    <div class="card"><div class="card-h"><h3>Por sector</h3><span class="card-sub">respuesta y conversión</span></div>${tablaPorSector()}</div>
+    <div class="card"><div class="card-h"><h3>Por comercial</h3></div>${tablaPorComercial()}</div>
+    <div class="card"><div class="card-h"><h3>Distribución de prioridad</h3></div>
+      <div class="card-b" style="display:flex;flex-direction:column;gap:9px">
+        ${Object.keys(PRIORIDADES).map(p => {
+          const cs = listaContactos().filter(c => c.prioridad === p);
+          const mm = metricas(cs);
+          return `<div class="fn-row"><div class="fn-label">${chipPrio(p)}</div>
+            <div class="fn-track"><div class="fn-fill" style="width:${Math.max(0.6, pct(cs.length, m.total))}%;background:var(--${PRIORIDADES[p].cls === 'neutral' ? 'neutral' : PRIORIDADES[p].cls})"></div>
+            <span class="fn-pct">${mm.agendados} reuniones</span></div><div class="fn-val">${cs.length}</div></div>`;
+        }).join('')}
+      </div></div>
+    <div class="card"><div class="card-h"><h3>Historial de importaciones</h3></div>
+      <div class="tbl-wrap"><table class="tbl" style="min-width:760px">
+        <thead><tr><th>Fecha</th><th>Archivo</th><th>Usuario</th><th>Registros</th><th>Nuevos</th><th>Actualizados</th><th>Duplicados</th><th>Ausentes</th></tr></thead>
+        <tbody>${S.imports.length ? S.imports.map(i => `<tr>
+          <td class="mono tiny">${fmtDT(i.ts)}</td><td class="trunc" style="max-width:190px">${esc(i.archivo)}</td><td>${esc(i.usuario)}</td>
+          <td class="mono">${i.registros}</td><td class="mono" style="color:var(--ok)">+${i.nuevos}</td>
+          <td class="mono">${i.actualizados}</td><td class="mono">${i.duplicados}</td><td class="mono">${i.desaparecidos}</td>
+        </tr>`).join('') : '<tr><td colspan="8"><div class="empty" style="padding:22px"><p>Sin importaciones registradas.</p></div></td></tr>'}
+        </tbody></table></div></div>
+  </div>`;
+}
+</script>
+<script>
+/* ============================================================================
+   50-app.js · importación, administración, ficha de contacto, modales y eventos
+   ========================================================================== */
+
+/* ============================================================== IMPORTAR */
+function viewImportar() {
+  const a = S.pendingImport;
+  return `<div class="stack">
+    ${!a ? `
+    <div class="card"><div class="card-b">
+      <div class="drop" id="drop">
+        <div style="font-weight:700;font-size:15px">Arrastra aquí el Excel de asistentes</div>
+        <p class="dim tiny" style="margin:6px auto 14px;max-width:52ch">Acepta <b>.xlsx</b> y <b>.csv</b>. Se compara contra la base actual y verás una previsualización antes de aplicar nada.</p>
+        <button class="btn primary" id="pickFile">${ico('importar', 15)} Elegir archivo</button>
+        <input type="file" id="fileInput" accept=".xlsx,.csv" style="display:none">
+      </div>
+      <div class="banner ok" style="margin-top:13px">${ico('check', 15)}
+        <div><b>Tu trabajo comercial nunca se pierde.</b> Responsable, estado, intentos, notas, correos, teléfonos, reuniones e historial se conservan siempre: el Excel solo actualiza o complementa los datos del asistente.</div></div>
+    </div></div>` : previewImport(a)}
+
+    <div class="card"><div class="card-h"><h3>Historial de importaciones</h3><span class="card-sub">${S.imports.length} registradas</span></div>
+      <div class="tbl-wrap"><table class="tbl" style="min-width:820px">
+        <thead><tr><th>Fecha</th><th>Archivo</th><th>Usuario</th><th>Registros</th><th>Nuevos</th><th>Actualizados</th><th>Duplicados</th><th>Incompletos</th><th>Ausentes</th><th>Reparto</th></tr></thead>
+        <tbody>${S.imports.length ? S.imports.map(i => `<tr>
+          <td class="mono tiny">${fmtDT(i.ts)}</td><td class="trunc" style="max-width:180px">${esc(i.archivo)}</td><td>${esc(i.usuario)}</td>
+          <td class="mono">${i.registros}</td><td class="mono" style="color:var(--ok)">+${i.nuevos}</td><td class="mono">${i.actualizados}</td>
+          <td class="mono">${i.duplicados}</td><td class="mono">${i.incompletos}</td><td class="mono">${i.desaparecidos}</td>
+          <td class="tiny muted trunc" style="max-width:220px">${esc((i.reparto || []).map(r => `${r.rep} ${r.n}`).join(' · '))}</td>
+        </tr>`).join('') : '<tr><td colspan="10"><div class="empty" style="padding:22px"><p>Aún no se ha importado ningún archivo.</p></div></td></tr>'}
+        </tbody></table></div></div>
+  </div>`;
+}
+function previewImport(a) {
+  const foco = S.ui.impFoco || 'nuevos';
+  const cards = [
+    ['nuevos', 'Nuevos', a.nuevos.length, 'new'], ['actualizados', 'Actualizados', a.actualizados.length, 'upd'],
+    ['duplicados', 'Posibles duplicados', a.duplicados.length, 'dup'], ['incompletos', 'Datos incompletos', a.incompletos.length, 'inc'],
+    ['sinCambios', 'Sin cambios', a.sinCambios.length, 'same'], ['desaparecidos', 'Ya no aparecen', a.desaparecidos.length, 'gone'],
+  ];
+  return `<div class="card">
+    <div class="card-h"><div><h3>Previsualización · ${esc(a.meta.archivo)}</h3>
+      <div class="card-sub">${a.total} registros leídos · nada se ha modificado todavía</div></div>
+      <button class="btn ghost" id="cancelImport">Cancelar</button>
+    </div>
+    <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+      <div class="diffgrid">
+        ${cards.map(([k, l, n, cls]) => `<button class="diffcard ${cls}" data-imp-foco="${k}" aria-pressed="${foco === k}">
+          <div class="d-n">${k === 'nuevos' ? '+' : ''}${n}</div><div class="d-l">${l}</div></button>`).join('')}
+      </div>
+      ${a.desaparecidos.length ? `<div class="banner warn">${ico('warn', 15)} <div>${a.desaparecidos.length} contactos de la base no vienen en este archivo. <b>No se eliminan</b>: se marcan como “ya no aparece en la lista” y conservan todo su historial.</div></div>` : ''}
+      <div style="border:1px solid var(--line);border-radius:var(--r);overflow:hidden">${detalleImport(a, foco)}</div>
+      <div class="row" style="gap:9px;flex-wrap:wrap">
+        <button class="btn primary lg" id="applyImport">${ico('check', 16)} Aplicar actualización</button>
+        <span class="tiny muted">Los ${a.nuevos.length} contactos nuevos se repartirán de forma equilibrada entre ${S.equipo.filter(u => u.activo !== false).length} comerciales.</span>
+      </div>
+    </div>
+  </div>`;
+}
+function detalleImport(a, foco) {
+  const wrap = inner => `<div style="max-height:330px;overflow:auto">${inner}</div>`;
+  const fila = (c, extra) => `<tr><td class="cell-name">${esc(c.nombre)}</td><td>${dashIf(c.empresa)}</td>
+    <td class="cell-sub">${dashIf(c.cargo)}</td><td><span class="chip outline sm">${esc(sectorInfo(c.categoria).label)}</span></td>${extra || ''}</tr>`;
+  const head = extra => `<table class="tbl" style="min-width:640px"><thead><tr><th>Nombre</th><th>Empresa</th><th>Cargo</th><th>Sector</th>${extra || ''}</tr></thead><tbody>`;
+  if (foco === 'nuevos') return wrap(a.nuevos.length ? head() + a.nuevos.map(n => fila(n.fila)).join('') + '</tbody></table>' : vacio('Sin contactos nuevos.'));
+  if (foco === 'actualizados') return wrap(a.actualizados.length ? head('<th>Cambios</th>') + a.actualizados.map(u =>
+    fila(u.fila, `<td class="tiny">${u.cambios.map(ch => `<div><b>${esc(ch.campo)}</b>: <span class="muted">${esc(ch.antes || '—')}</span> → ${esc(ch.ahora)}</div>`).join('')}</td>`)).join('') + '</tbody></table>' : vacio('Sin cambios en contactos existentes.'));
+  if (foco === 'duplicados') return wrap(a.duplicados.length ? head('<th>Motivo</th>') + a.duplicados.map(d =>
+    fila(d.fila, `<td class="tiny">${esc(d.motivo)}${d.match ? `<div class="muted">con: ${esc(d.match.nombre)} · ${esc(d.match.empresa)}</div>` : ''}</td>`)).join('') + '</tbody></table>' : vacio('Sin duplicados detectados.'));
+  if (foco === 'incompletos') return wrap(a.incompletos.length ? head('<th>Problemas</th>') + a.incompletos.map(i =>
+    fila(i.fila, `<td>${i.flags.map(f => `<span class="chip warn sm" style="margin:1px">${esc(f)}</span>`).join('')}</td>`)).join('') + '</tbody></table>' : vacio('Todos los registros vienen completos.'));
+  if (foco === 'desaparecidos') return wrap(a.desaparecidos.length ? head('<th>Estado actual</th>') + a.desaparecidos.map(d =>
+    fila(d.match, `<td>${chipEstado(d.match.estado)}</td>`)).join('') + '</tbody></table>' : vacio('Todos los contactos siguen en la lista.'));
+  return wrap(a.sinCambios.length ? head() + a.sinCambios.slice(0, 200).map(s => fila(s.fila)).join('') + '</tbody></table>' : vacio('Nada sin cambios.'));
+}
+const vacio = t => `<div class="empty" style="padding:26px"><p>${esc(t)}</p></div>`;
+
+async function procesarArchivo(file) {
+  try {
+    toast('Leyendo ' + file.name + '…');
+    let filas = [];
+    if (/\.csv$/i.test(file.name)) {
+      const txt = await file.text();
+      const sep = (txt.split('\n')[0].match(/;/g) || []).length >= (txt.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+      const rows = txt.split(/\r?\n/).filter(Boolean).map(l => l.split(sep).map(v => v.replace(/^"|"$/g, '').trim()));
+      const map = mapearColumnas(rows[0] || []);
+      filas = rows.slice(1).map(r => filaAContacto(r, map));
+    } else {
+      const buf = await file.arrayBuffer();
+      const wb = await readXlsx(buf);
+      const hoja = wb.sheets.find(s => /asistent|contact|lead|datos/i.test(s.name) && s.rows.length > 1) || wb.sheets.find(s => s.rows.length > 1);
+      if (!hoja) throw new Error('El archivo no tiene filas de datos.');
+      const map = mapearColumnas(hoja.rows[0]);
+      if (map.nombre == null) throw new Error('No se encontró una columna NOMBRE en la primera fila.');
+      filas = hoja.rows.slice(1).map(r => filaAContacto(r, map)).filter(f => f.nombre || f.empresa);
+    }
+    if (!filas.length) throw new Error('No se leyeron filas de datos.');
+    const a = analizarImportacion(filas);
+    a.meta = { archivo: file.name };
+    S.pendingImport = a;
+    S.ui.impFoco = 'nuevos';
+    render();
+    toast('Archivo analizado', 'ok', `${filas.length} registros · ${a.nuevos.length} nuevos`);
+  } catch (e) {
+    toast('No se pudo leer el archivo', 'bad', (e && e.message) || 'Formato no reconocido');
+  }
+}
+
+/* =========================================================== ADMINISTRACIÓN */
+function viewAdmin() {
+  const s = S.settings;
+  return `<div class="stack">
+    <div class="card"><div class="card-h"><h3>Evento</h3><span class="card-sub">reutiliza la plataforma en otros eventos</span></div>
+      <div class="card-b form-row two">
+        <div><label class="lbl">Nombre del evento</label><input class="field" data-set="evento.nombre" value="${esc(s.evento.nombre)}"></div>
+        <div><label class="lbl">Abreviatura</label><input class="field" data-set="evento.abrev" value="${esc(s.evento.abrev)}"></div>
+        ${s.dias.map((d, i) => `<div><label class="lbl">Día ${i + 1} · etiqueta y fecha</label>
+          <div class="row" style="gap:7px"><input class="field" data-set="dias.${i}.label" value="${esc(d.label)}" style="flex:1">
+          <input class="field" type="date" data-set="dias.${i}.fecha" value="${esc(d.fecha)}" style="flex:1"></div></div>`).join('')}
+      </div></div>
+
+    <div class="card"><div class="card-h"><h3>Equipo de prospección</h3><button class="btn sm" id="addRep">${ico('plus', 14)} Agregar persona</button></div>
+      <div class="tbl-wrap"><table class="tbl" style="min-width:640px">
+        <thead><tr><th>Persona</th><th>Rol</th><th>Contactos</th><th>Activo</th><th></th></tr></thead>
+        <tbody>${S.equipo.map((u, i) => {
+          const n = listaContactos().filter(c => c.responsable === u.id).length;
+          return `<tr style="cursor:default">
+            <td><span class="row" style="gap:8px">${avatarHTML(u.nombre, 'sm')}<input class="field" data-rep="${i}.nombre" value="${esc(u.nombre)}" style="max-width:170px"></span></td>
+            <td><select class="field" data-rep="${i}.rol" style="max-width:160px">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${u.rol === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+            <td class="mono">${n}</td>
+            <td><input type="checkbox" data-rep-activo="${i}" ${u.activo !== false ? 'checked' : ''}></td>
+            <td><button class="btn sm danger" data-rep-del="${i}" ${n ? 'title="Tiene contactos asignados: se reasignarán"' : ''}>Quitar</button></td>
+          </tr>`;
+        }).join('')}</tbody></table></div>
+      <div class="card-b" style="border-top:1px solid var(--line);display:flex;gap:9px;flex-wrap:wrap;align-items:center">
+        <button class="btn" id="redistribuir">${ico('bolt', 15)} Redistribuir sin asignar</button>
+        <button class="btn" id="rebalance">Reequilibrar toda la base</button>
+        <button class="btn" id="recalc">Recalcular scores</button>
+        <span class="tiny muted">El reequilibrio respeta empresas ya trabajadas y no toca el historial.</span>
+      </div></div>
+
+    <div class="card"><div class="card-h"><h3>Agendas de reunión</h3><button class="btn sm" id="addCal">${ico('plus', 14)} Agregar agenda</button></div>
+      <div class="card-b stack">
+        <div class="banner info">${ico('warn', 15)} <div>Las <b>agendas</b> (dónde ocurre la cita) son distintas de los <b>prospectores</b> (quién la consiguió). Cada reunión guarda las dos cosas.</div></div>
+        ${S.agendas.map((a, i) => `<div style="border:1px solid var(--line);border-radius:var(--r);padding:12px">
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <input class="field" data-cal="${i}.nombre" value="${esc(a.nombre)}" style="max-width:190px;font-weight:700">
+            <label class="tiny muted">Bloque</label>
+            <select class="field" data-cal="${i}.bloque" style="width:auto">${[10, 15, 20, 30].map(b => `<option value="${b}" ${a.bloque === b ? 'selected' : ''}>${b} min</option>`).join('')}</select>
+            <button class="btn sm danger" data-cal-del="${i}" style="margin-left:auto">Quitar</button>
+          </div>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:10px">
+            ${S.settings.dias.map(d => {
+              const cfg = (a.dias || {})[d.id] || { ...DEF_AGENDA_DIA };
+              return `<div style="background:var(--surface-2);border-radius:9px;padding:9px 10px">
+                <div class="row" style="justify-content:space-between"><b class="tiny">${esc(d.label)}</b>
+                  <label class="tiny row" style="gap:5px"><input type="checkbox" data-cald="${i}.${d.id}.activo" ${cfg.activo !== false ? 'checked' : ''}> activo</label></div>
+                <div class="row" style="gap:6px;margin-top:7px">
+                  <input class="field" type="time" data-cald="${i}.${d.id}.inicio" value="${esc(cfg.inicio)}">
+                  <span class="tiny muted">a</span>
+                  <input class="field" type="time" data-cald="${i}.${d.id}.fin" value="${esc(cfg.fin)}"></div>
+                <div class="row" style="gap:6px;margin-top:6px">
+                  <span class="tiny muted" style="min-width:56px">Almuerzo</span>
+                  <input class="field" type="time" data-cald="${i}.${d.id}.almuerzoInicio" value="${esc(cfg.almuerzoInicio || '')}">
+                  <input class="field" type="time" data-cald="${i}.${d.id}.almuerzoFin" value="${esc(cfg.almuerzoFin || '')}"></div>
+              </div>`;
+            }).join('')}
+          </div></div>`).join('')}
+      </div></div>
+
+    <div class="card"><div class="card-h"><h3>Speech y respuestas rápidas</h3></div>
+      <div class="card-b stack">
+        <div class="banner warn">${ico('warn', 15)} <div>No afirmes cumplimiento normativo que no haya sido validado internamente. El texto de la Ley 2573 de 2026 está redactado como <b>tema de conversación</b>, no como declaración de cumplimiento.</div></div>
+        <div><label class="lbl">Speech principal</label><textarea class="field" data-set="speech" style="min-height:132px">${esc(s.speech)}</textarea></div>
+        <div><label class="lbl">Variante · Ley 2573 de 2026</label><textarea class="field" data-set="speechLey" style="min-height:112px">${esc(s.speechLey)}</textarea></div>
+        <label class="row tiny" style="gap:7px"><input type="checkbox" data-set-check="usarSpeechLey" ${s.usarSpeechLey ? 'checked' : ''}> Mostrar la variante de la Ley 2573 como speech por defecto en las fichas</label>
+        <div><label class="lbl">Respuestas rápidas</label>
+          <div class="stack" style="gap:8px">${s.respuestas.map((r, i) => `
+            <div style="border:1px solid var(--line);border-radius:9px;padding:9px">
+              <input class="field" data-resp="${i}.label" value="${esc(r.label)}" style="font-weight:650;margin-bottom:6px">
+              <textarea class="field" data-resp="${i}.texto" style="min-height:64px">${esc(r.texto)}</textarea>
+            </div>`).join('')}</div></div>
+      </div></div>
+
+    <div class="card"><div class="card-h"><h3>Datos y respaldo</h3></div>
+      <div class="card-b btn-row">
+        <button class="btn" data-export="xlsx">${ico('importar', 15)} Exportar Excel completo</button>
+        <button class="btn" data-export="csv">Exportar CSV</button>
+        <button class="btn" data-export="reuniones">Exportar solo reuniones</button>
+      </div></div>
+  </div>`;
+}
+
+/* ========================================================= FICHA CONTACTO */
+function abrirContacto(id) {
+  S.ui.openContact = id;
+  announce();
+  pintarDrawer();
+}
+function cerrarCapas() {
+  S.ui.openContact = null;
+  $('#layer').innerHTML = '';
+  announce();
+}
+function pintarDrawer() {
+  const c = S.contacts.get(S.ui.openContact);
+  if (!c) { cerrarCapas(); return; }
+  const play = sectorPlay(c.categoria);
+  const mt = c.meetingId ? S.meetings.get(c.meetingId) : null;
+  const empresaGrupo = listaContactos().filter(x => x.empresaKey && x.empresaKey === c.empresaKey);
+  const otraReunion = empresaGrupo.find(x => x.id !== c.id && x.meetingId);
+  const speech = (S.settings.usarSpeechLey ? S.settings.speechLey : S.settings.speech) || '';
+  const sem = semaforo(c);
+
+  $('#layer').innerHTML = `
+  <div class="scrim" data-close></div>
+  <aside class="drawer" role="dialog" aria-label="Ficha de contacto">
+    <div class="drawer-h">
+      <div style="min-width:0;flex:1">
+        <div class="row" style="gap:7px;margin-bottom:3px">${chipPrio(c.prioridad)}<span class="score">Score ${c.score}</span>
+          ${c.ausenteEnExcel ? '<span class="chip warn sm">No está en el último Excel</span>' : ''}</div>
+        <h3 style="font-size:17px">${esc(c.nombre)}</h3>
+        <div class="tiny muted">${dashIf(c.cargo)} · ${dashIf(c.empresa)}</div>
+      </div>
+      <button class="x-btn" data-close>${ico('x', 16)}</button>
+    </div>
+    <div class="drawer-b">
+      <div id="presenceBox"></div>
+      ${otraReunion ? `<div class="banner warn">${ico('warn', 15)} <div><b>Ya existe reunión programada con esta empresa</b> (${esc(otraReunion.nombre)}). Evita mensajes duplicados.</div></div>` : ''}
+      ${(c.flags || []).length ? `<div class="banner warn">${ico('warn', 15)} <div>${c.flags.map(esc).join(' · ')}. La app no completa estos datos automáticamente.</div></div>` : ''}
+
+      <div class="btn-row">
+        <button class="btn primary" data-act="contactado">${ico('check', 15)} Marcar contactado</button>
+        <button class="btn" data-act="respondio">Registrar respuesta</button>
+        ${mt ? `<button class="btn danger" data-act="cancelar">Cancelar reunión</button>` : `<button class="btn" data-act="agendar">${ico('agenda', 15)} Agendar reunión</button>`}
+      </div>
+
+      <div class="card"><div class="card-h" style="padding:11px 13px"><h3 style="font-size:13px">Speech ${esc(S.settings.evento.abrev || 'LFM')}</h3>
+        <button class="btn sm" data-copy="speech">${ico('copy', 13)} Copiar mensaje</button></div>
+        <div style="padding:11px 13px"><div class="speech" id="speechTxt">${esc(speech)}</div>
+          <div class="btn-row" style="margin-top:9px">
+            ${S.settings.respuestas.map((r, i) => `<button class="btn sm" data-copy="r${i}">${esc(r.label)}</button>`).join('')}
+          </div></div></div>
+
+      <div class="card"><div class="card-h" style="padding:11px 13px"><h3 style="font-size:13px">¿Por qué contactar esta empresa?</h3><span class="hyp" style="margin-left:auto">Hipótesis comercial</span></div>
+        <div style="padding:11px 13px;display:flex;flex-direction:column;gap:10px">
+          <div><div class="eyebrow" style="margin-bottom:5px">Posibles oportunidades</div>
+            <ul class="reasons">${play.casos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+          ${(c.casos || []).length ? `<div><div class="eyebrow" style="margin-bottom:5px">Señales en el cargo</div>
+            <div>${c.casos.map(x => `<span class="chip accent sm" style="margin:2px 3px 2px 0">${esc(x)}</span>`).join('')}</div></div>` : ''}
+          <div><div class="eyebrow" style="margin-bottom:4px">Ángulo recomendado</div>
+            <div class="tiny dim" style="line-height:1.55">${esc(play.angulo)}</div></div>
+          <div class="tiny muted" style="border-top:1px solid var(--line);padding-top:8px">Estas oportunidades se infieren del sector y del cargo. No provienen de información verificada de la empresa.</div>
+        </div></div>
+
+      <div class="card"><div class="card-h" style="padding:11px 13px"><h3 style="font-size:13px">Datos operativos</h3></div>
+        <div style="padding:11px 13px;display:flex;flex-direction:column;gap:11px">
+          <div class="form-row two">
+            <div><label class="lbl">Responsable</label><select class="field" data-c="responsable">
+              <option value="">Sin asignar</option>
+              ${S.equipo.filter(u => u.activo !== false).map(u => `<option value="${u.id}" ${c.responsable === u.id ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select></div>
+            <div><label class="lbl">Estado</label><select class="field" data-c="estado">
+              ${ORDEN_ESTADO.map(e => `<option value="${esc(e)}" ${c.estado === e ? 'selected' : ''}>${e}</option>`).join('')}</select></div>
+            <div><label class="lbl">Correo</label><input class="field" data-c="email" type="email" value="${esc(c.email || '')}" placeholder="Pendiente de validar"></div>
+            <div><label class="lbl">Teléfono</label><input class="field" data-c="telefono" value="${esc(c.telefono || '')}" placeholder="Pendiente de validar"></div>
+            <div><label class="lbl">Próximo seguimiento</label><input class="field" type="date" data-c="proximoSeguimiento" value="${c.proximoSeguimiento ? new Date(c.proximoSeguimiento).toISOString().slice(0, 10) : ''}">
+              ${sem ? `<div class="tiny" style="margin-top:4px;color:var(--${sem.cls})">${sem.label}</div>` : ''}</div>
+            <div><label class="lbl">Intentos</label><input class="field mono" data-c="intentos" type="number" min="0" value="${c.intentos || 0}"></div>
+          </div>
+          <div><label class="lbl">Notas</label><textarea class="field" data-c="notas" placeholder="Lo que dijo, acuerdos, contexto…">${esc(c.notas || '')}</textarea></div>
+          <dl class="kv">
+            <dt>Sector</dt><dd>${esc(sectorInfo(c.categoria).label)}</dd>
+            <dt>Nivel</dt><dd>${esc(seniorityOf(c.cargo).label)}</dd>
+            <dt>Últ. contacto</dt><dd>${c.ultimoContacto ? fmtDT(c.ultimoContacto) : 'Sin contactar'}</dd>
+            ${mt ? `<dt>Reunión</dt><dd>${esc(agendaNombre(mt.agendaId))} · ${esc(diaLabel(mt.dia))} ${esc(mt.hora)} <span class="muted">(${mt.duracion} min)</span></dd>
+                    <dt>Conseguida por</dt><dd>${esc(repName(mt.contactadoPor))}</dd>` : ''}
+            <dt>Asistentes</dt><dd>${empresaGrupo.length} de ${dashIf(c.empresa)}</dd>
+          </dl>
+          <details><summary class="tiny muted" style="cursor:pointer">Ver desglose del score</summary>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+              ${(c.breakdown || []).map(b => `<div class="fn-row" style="grid-template-columns:132px 1fr 44px">
+                <span class="tiny dim">${esc(b.k)}</span>
+                <span class="fn-track" style="height:15px"><span class="fn-fill" style="width:${(b.v / b.max) * 100}%;display:block;height:100%"></span></span>
+                <span class="fn-val tiny">${b.v}/${b.max}</span></div>`).join('')}
+            </div></details>
+        </div></div>
+
+      ${empresaGrupo.length > 1 ? `<div class="card"><div class="card-h" style="padding:11px 13px"><h3 style="font-size:13px">Otros asistentes de ${esc(c.empresa)}</h3></div>
+        <div style="padding:7px">${empresaGrupo.filter(x => x.id !== c.id).map(x => `
+          <button class="row" data-open="${x.id}" style="width:100%;padding:7px 8px;border-radius:8px;text-align:left;gap:9px">
+            <span class="score" style="min-width:22px">${x.score}</span>
+            <span style="flex:1;min-width:0"><span class="trunc" style="display:block;font-weight:650;font-size:12.5px">${esc(x.nombre)}</span>
+            <span class="tiny muted trunc" style="display:block">${dashIf(x.cargo)}</span></span>
+            ${chipEstado(x.estado).replace('chip ', 'chip sm ')}</button>`).join('')}</div></div>` : ''}
+
+      <div class="card"><div class="card-h" style="padding:11px 13px"><h3 style="font-size:13px">Historial</h3><span class="card-sub">${(c.timeline || []).length} eventos</span></div>
+        <div style="padding:13px 15px 15px">
+          ${(c.timeline || []).length ? `<div class="tl">${c.timeline.slice().reverse().map((t, i) => `
+            <div class="tl-item ${i === 0 ? 'hi' : ''}"><span class="tl-dot"></span>
+              <div class="tl-when">${fmtDT(t.ts)}</div>
+              <div class="tl-what">${esc(t.texto)}</div>
+              <div class="tl-who">${esc(t.autor)}</div>
+              ${t.nota ? `<div class="tl-note">${esc(t.nota)}</div>` : ''}
+            </div>`).join('')}</div>` : '<div class="tiny muted">Sin actividad registrada todavía.</div>'}
+        </div></div>
+    </div>
+    <div class="drawer-f">
+      <button class="btn" data-close>Cerrar</button>
+      <button class="btn primary" style="margin-left:auto" data-act="guardar">${ico('check', 15)} Guardar cambios</button>
+    </div>
+  </aside>`;
+  renderPresence();
+}
+
+/* --------------------------------------------------------- guardar ficha */
+async function guardarFicha(silencioso) {
+  const c = S.contacts.get(S.ui.openContact);
+  if (!c) return;
+  const g = k => { const el = $(`[data-c="${k}"]`); return el ? el.value : null; };
+  const next = { ...c };
+  const antesEstado = c.estado, antesResp = c.responsable;
+  next.responsable = g('responsable') || null;
+  next.estado = g('estado') || c.estado;
+  next.email = (g('email') || '').trim();
+  next.telefono = (g('telefono') || '').trim();
+  next.notas = g('notas') || '';
+  next.intentos = Math.max(0, parseInt(g('intentos') || '0', 10) || 0);
+  const fecha = g('proximoSeguimiento');
+  next.proximoSeguimiento = fecha ? new Date(fecha + 'T09:00:00').getTime() : null;
+  if (next.estado !== antesEstado) logEvento(next, `${antesEstado || 'NUEVO'} → ${next.estado}`, { tipo: 'estado' });
+  if (next.responsable !== antesResp) logEvento(next, `Reasignado a ${repName(next.responsable)}`, { tipo: 'asignacion' });
+  await saveContact(next);
+  if (!silencioso) toast('Cambios guardados', 'ok');
+  pintarDrawer();
+  render();
+}
+
+/* ------------------------------------------------------ modal respuesta */
+const OPCIONES_RESPUESTA = ['Está interesado', 'Quiere reunión', 'Pidió información', 'No tiene tiempo durante el evento', 'No está interesado', 'Contactar después', 'Otro'];
+const ESTADO_POR_RESPUESTA = {
+  'Está interesado': 'INTERESADO', 'Quiere reunión': 'POR AGENDAR', 'Pidió información': 'SOLICITA INFORMACIÓN',
+  'No tiene tiempo durante el evento': 'SEGUIMIENTO', 'No está interesado': 'NO INTERESADO',
+  'Contactar después': 'SEGUIMIENTO', 'Otro': 'RESPONDIÓ',
+};
+function modalRespuesta(id) {
+  const c = S.contacts.get(id);
+  if (!c) return;
+  const manana = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  $('#layer').insertAdjacentHTML('beforeend', `
+  <div class="scrim" data-close-modal></div>
+  <div class="modal" role="dialog" aria-label="Registrar respuesta">
+    <div class="modal-h"><h3>Registrar respuesta</h3><button class="x-btn" data-close-modal>${ico('x', 16)}</button></div>
+    <div class="modal-b">
+      <div class="tiny muted">${esc(c.nombre)} · ${dashIf(c.empresa)}</div>
+      <div><label class="lbl">Respuesta</label>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          ${OPCIONES_RESPUESTA.map((o, i) => `<label class="row tiny" style="gap:8px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;cursor:pointer">
+            <input type="radio" name="resp" value="${esc(o)}" ${i === 0 ? 'checked' : ''} style="accent-color:var(--accent)"> ${esc(o)}</label>`).join('')}
+        </div></div>
+      <div class="form-row two">
+        <div><label class="lbl">Correo</label><input class="field" id="rEmail" type="email" value="${esc(c.email || '')}" placeholder="correo@empresa.com"></div>
+        <div><label class="lbl">Teléfono</label><input class="field" id="rTel" value="${esc(c.telefono || '')}" placeholder="+57…"></div>
+      </div>
+      <div><label class="lbl">Notas</label><textarea class="field" id="rNotas" placeholder="Qué dijo exactamente…"></textarea></div>
+      <div><label class="lbl">Próximo seguimiento</label><input class="field" id="rSeg" type="date" value="${manana}"></div>
+    </div>
+    <div class="modal-f"><button class="btn" data-close-modal>Cancelar</button>
+      <button class="btn primary" id="saveResp">Guardar respuesta</button></div>
+  </div>`);
+}
+/* -------------------------------------------------------- modal reunión */
+function modalReunion(id) {
+  const c = S.contacts.get(id);
+  if (!c) return;
+  const dia = S.ui.agendaDia || (S.settings.dias[0] || {}).id;
+  $('#layer').insertAdjacentHTML('beforeend', `
+  <div class="scrim" data-close-modal></div>
+  <div class="modal wide" role="dialog" aria-label="Agendar reunión">
+    <div class="modal-h"><h3>Agendar reunión</h3><button class="x-btn" data-close-modal>${ico('x', 16)}</button></div>
+    <div class="modal-b">
+      <dl class="kv"><dt>Cliente</dt><dd>${esc(c.nombre)}</dd><dt>Empresa</dt><dd>${dashIf(c.empresa)}</dd>
+        <dt>Contactado por</dt><dd>${esc(repName(c.responsable || S.me))}</dd></dl>
+      <div class="form-row two">
+        <div><label class="lbl">Agenda</label><select class="field" id="mCal">${S.agendas.map(a => `<option value="${a.id}">${esc(a.nombre)}</option>`).join('')}</select></div>
+        <div><label class="lbl">Día</label><select class="field" id="mDia">${S.settings.dias.map(d => `<option value="${d.id}" ${d.id === dia ? 'selected' : ''}>${esc(d.label)}${d.fecha ? ' · ' + esc(d.fecha) : ''}</option>`).join('')}</select></div>
+        <div><label class="lbl">Duración</label><select class="field" id="mDur"><option value="15">15 min</option><option value="30">30 min</option></select></div>
+        <div><label class="lbl">Notas</label><input class="field" id="mNotas" placeholder="Opcional"></div>
+      </div>
+      <div><label class="lbl">Horarios disponibles</label><div id="mSlots" class="pillbar" style="max-height:190px;overflow:auto"></div></div>
+    </div>
+    <div class="modal-f"><button class="btn" data-close-modal>Cancelar</button>
+      <button class="btn primary" id="confirmMeet" disabled>Confirmar reunión</button></div>
+  </div>`);
+  const pintar = () => {
+    const cal = S.agendas.find(a => a.id === $('#mCal').value);
+    const d = $('#mDia').value;
+    const libres = slotsDe(cal, d).filter(s => !s.bloqueado && !reunionEn(cal.id, d, s.hora));
+    $('#mSlots').innerHTML = libres.length
+      ? libres.map(s => `<button class="pill" data-pick="${s.hora}">${s.hora}</button>`).join('')
+      : '<div class="tiny muted" style="padding:8px">No hay horarios disponibles en esta agenda para ese día.</div>';
+    S.ui.pickSlot = null;
+    $('#confirmMeet').disabled = true;
+  };
+  $('#mCal').onchange = pintar; $('#mDia').onchange = pintar;
+  pintar();
+}
+/* ------------------------------------------------------ modal siguiente */
+function modalSiguiente() {
+  const pend = listaContactos().filter(c => c.responsable === S.me && !esContactado(c) && !(S.ui.saltados || new Set()).has(c.id))
+    .sort(by(c => c.score || 0, 'desc'));
+  const c = pend[0];
+  if (!c) { toast('No quedan contactos pendientes', 'ok'); return; }
+  const play = sectorPlay(c.categoria);
+  const speech = (S.settings.usarSpeechLey ? S.settings.speechLey : S.settings.speech) || '';
+  $('#layer').innerHTML = `
+  <div class="scrim" data-close-modal></div>
+  <div class="modal" role="dialog" aria-label="Siguiente contacto">
+    <div class="modal-h"><div><div class="eyebrow">Siguiente contacto · quedan ${pend.length}</div>
+      <h3 style="margin-top:3px">${esc(c.nombre)}</h3></div>
+      <button class="x-btn" data-close-modal>${ico('x', 16)}</button></div>
+    <div class="modal-b">
+      <div class="row" style="gap:7px;flex-wrap:wrap">${chipPrio(c.prioridad)}<span class="score">Score ${c.score}</span>
+        <span class="chip outline sm">${esc(sectorInfo(c.categoria).label)}</span></div>
+      <dl class="kv"><dt>Empresa</dt><dd>${dashIf(c.empresa)}</dd><dt>Cargo</dt><dd>${dashIf(c.cargo)}</dd></dl>
+      <div><div class="eyebrow" style="margin-bottom:5px">Ángulo recomendado <span class="hyp">Hipótesis</span></div>
+        <div class="tiny dim">${esc(play.angulo)}</div></div>
+      <div class="speech" id="speechTxt" style="max-height:150px">${esc(speech)}</div>
+      <button class="btn block" data-copy="speech">${ico('copy', 14)} Copiar mensaje</button>
+    </div>
+    <div class="modal-f" style="justify-content:space-between;flex-wrap:wrap">
+      <button class="btn ghost" data-next="saltar">Saltar</button>
+      <span class="btn-row"><button class="btn" data-next="nopude" data-id="${c.id}">No pude contactar</button>
+      <button class="btn primary" data-next="contactado" data-id="${c.id}">Contactado</button></span>
+    </div>
+  </div>`;
+  S.ui.nextId = c.id;
+}
+function modalMenu() {
+  const items = NAV.flatMap(g => g.items.filter(i => !i.admin || isAdmin()));
+  $('#layer').innerHTML = `
+  <div class="scrim" data-close-modal></div>
+  <div class="modal" role="dialog" aria-label="Menú">
+    <div class="modal-h"><h3>Ir a…</h3><button class="x-btn" data-close-modal>${ico('x', 16)}</button></div>
+    <div class="modal-b" style="gap:2px">
+      ${items.map(i => `<button class="nav-item" data-go="${i.id}" ${S.view === i.id ? 'aria-current="page"' : ''}>${ico(i.id)}<span>${i.label}</span></button>`).join('')}
+      <button class="nav-item" id="whoBtn2" style="margin-top:6px;color:var(--text-3)">${ico('contactos')}<span>Cambiar de usuario</span></button>
+    </div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------ spotlight */
+function abrirSpotlight() {
+  $('#layer').insertAdjacentHTML('beforeend', `
+    <div class="scrim" data-close-modal></div>
+    <div class="spot" role="dialog" aria-label="Buscador">
+      <input id="spotInput" placeholder="Buscar contacto, empresa, cargo, responsable…" autocomplete="off">
+      <div class="spot-list" id="spotList"></div>
+      <div class="spot-foot"><span><span class="kbd">↑↓</span> navegar</span><span><span class="kbd">Enter</span> abrir</span><span><span class="kbd">Esc</span> cerrar</span></div>
+    </div>`);
+  const input = $('#spotInput');
+  input.focus();
+  const pintar = () => {
+    const q = norm(input.value);
+    let res = listaContactos();
+    if (q) res = res.filter(c => norm(`${c.nombre} ${c.empresa} ${c.cargo} ${c.categoria} ${repName(c.responsable)} ${c.estado}`).includes(q));
+    res = res.sort(by(c => c.score || 0, 'desc')).slice(0, 24);
+    S.ui.spotRes = res;
+    S.ui.spotIdx = 0;
+    $('#spotList').innerHTML = res.length ? res.map((c, i) => `
+      <button class="spot-item ${i === 0 ? 'active' : ''}" data-open="${c.id}">
+        <span class="score" style="min-width:24px;color:var(--${(PRIORIDADES[c.prioridad] || PRIORIDADES.BAJA).cls})">${c.score}</span>
+        <span style="flex:1;min-width:0"><span class="trunc" style="display:block;font-weight:650;font-size:13px">${esc(c.nombre)}</span>
+        <span class="tiny muted trunc" style="display:block">${esc(c.empresa)} · ${dashIf(c.cargo)}</span></span>
+        ${chipEstado(c.estado).replace('chip ', 'chip sm ')}</button>`).join('')
+      : '<div class="empty" style="padding:26px"><p>Sin resultados.</p></div>';
+  };
+  input.addEventListener('input', pintar);
+  input.addEventListener('keydown', e => {
+    const res = S.ui.spotRes || [];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      S.ui.spotIdx = clamp(S.ui.spotIdx + (e.key === 'ArrowDown' ? 1 : -1), 0, res.length - 1);
+      $$('.spot-item').forEach((el, i) => el.classList.toggle('active', i === S.ui.spotIdx));
+      const el = $$('.spot-item')[S.ui.spotIdx]; if (el) el.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && res[S.ui.spotIdx]) {
+      cerrarModal(); abrirContacto(res[S.ui.spotIdx].id);
+    }
+  });
+  pintar();
+}
+function cerrarModal() {
+  const l = $('#layer');
+  const drawerAbierto = !!$('.drawer', l);
+  $$('.modal, .spot', l).forEach(e => e.remove());
+  const scrims = $$('.scrim', l);
+  if (drawerAbierto) { scrims.slice(1).forEach(s => s.remove()); }
+  else { l.innerHTML = ''; S.ui.openContact = null; announce(); }
+}
+
+/* ==========================================================================
+   EVENTOS
+   ========================================================================== */
+async function copiar(texto) {
+  try { await navigator.clipboard.writeText(texto); toast('Mensaje copiado', 'ok'); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Mensaje copiado', 'ok'); } catch (_) { toast('Copia manualmente el texto', 'warn'); }
+    ta.remove();
+  }
+}
+async function marcarContactado(id) {
+  const c = S.contacts.get(id);
+  if (!c) return;
+  const n = (c.intentos || 0) + 1;
+  await patchContact(id, { estado: n > 1 && c.estado === 'CONTACTADO' ? 'SIN RESPUESTA' : 'CONTACTADO', intentos: n, ultimoContacto: Date.now() },
+    n === 1 ? 'Primer contacto enviado' : `Contacto #${n} enviado`, { tipo: 'contacto' });
+  toast('Marcado como contactado', 'ok', c.nombre);
+}
+
+document.addEventListener('click', async ev => {
+  const t = ev.target;
+  const el = sel => t.closest(sel);
+
+  if (el('[data-close]')) { cerrarCapas(); return; }
+  if (el('[data-close-modal]')) { cerrarModal(); return; }
+
+  const nav = el('[data-go]');
+  if (nav) { if ($('#layer').innerHTML) cerrarCapas(); go(nav.dataset.go); return; }
+
+  const setme = el('[data-setme]');
+  if (setme) {
+    S.me = setme.dataset.setme;
+    try { localStorage.setItem('lfm_me', S.me); } catch (e) { }
+    announce(); render(); return;
+  }
+  if (el('#whoBtn') || el('#whoBtn2')) { cerrarModal(); S.me = null; try { localStorage.removeItem('lfm_me'); } catch (e) { } render(); return; }
+
+  const selBox = el('[data-sel]');
+  if (selBox) { ev.stopPropagation(); const id = selBox.dataset.sel; S.ui.sel.has(id) ? S.ui.sel.delete(id) : S.ui.sel.add(id); render(); return; }
+  if (el('#selAll')) { ev.stopPropagation(); const l = contactosFiltrados().slice(0, 400); if (S.ui.sel.size === l.length) S.ui.sel.clear(); else l.forEach(c => S.ui.sel.add(c.id)); render(); return; }
+  if (el('#bulkClear')) { S.ui.sel.clear(); render(); return; }
+
+  const qual = el('[data-qual]');
+  if (qual) {
+    ev.stopPropagation();
+    const [id, estado] = qual.dataset.qual.split('|');
+    await patchContact(id, { revisionCalidad: estado }, 'Calidad de datos: ' + estado.toLowerCase(), { tipo: 'calidad' });
+    return;
+  }
+
+  const open = el('[data-open]');
+  if (open) { if ($('.spot')) cerrarModal(); abrirContacto(open.dataset.open); return; }
+
+  if (el('#openSpot') || el('#spotBtn')) { abrirSpotlight(); return; }
+  if (el('#mobMenu')) { modalMenu(); return; }
+  if (el('#bellBtn')) {
+    const n = notificaciones();
+    if (!n.length) toast('Nada pendiente por ahora', 'ok');
+    else n.slice(0, 3).forEach(x => toast(x.txt, x.kind === 'hot' ? 'warn' : x.kind));
+    return;
+  }
+  const noti = el('[data-noti]');
+  if (noti) { const n = notificaciones()[+noti.dataset.noti]; if (n) n.go(); return; }
+
+  const filtro = el('[data-filtro]');
+  if (filtro) { S.ui.filtro = filtro.dataset.filtro; render(); return; }
+  const sortEl = el('[data-sort]');
+  if (sortEl) {
+    const k = sortEl.dataset.sort;
+    if (S.ui.sort === k) S.ui.dir = S.ui.dir === 'desc' ? 'asc' : 'desc'; else { S.ui.sort = k; S.ui.dir = k === 'score' ? 'desc' : 'asc'; }
+    render(); return;
+  }
+  const ps = el('[data-prio-sector]');
+  if (ps) { S.ui.fSector = ps.dataset.prioSector; S.ui.filtro = 'sincontactar'; go('contactos'); return; }
+
+  const exp = el('[data-export]');
+  if (exp) {
+    const f = exp.dataset.export;
+    if (f === 'reuniones') {
+      try { await entregar((S.settings.evento.abrev || 'LFM') + '_Reuniones_' + todayKey() + '.xlsx', writeXlsx([{ name: 'Reuniones', rows: filasReuniones() }])); }
+      catch (e) { if (!(e && e.code === 'declined')) toast('No se pudo exportar', 'bad', e && e.message); }
+    } else await exportar(f);
+    return;
+  }
+
+  /* ---- importación ---- */
+  if (el('#pickFile') || el('#drop')) { const fi = $('#fileInput'); if (fi) fi.click(); return; }
+  if (el('#cancelImport')) { S.pendingImport = null; render(); return; }
+  const foco = el('[data-imp-foco]');
+  if (foco) { S.ui.impFoco = foco.dataset.impFoco; render(); return; }
+  if (el('#applyImport')) {
+    const btn = el('#applyImport');
+    btn.disabled = true; btn.textContent = 'Aplicando…';
+    try {
+      const r = await aplicarImportacion(S.pendingImport, S.pendingImport.meta);
+      S.pendingImport = null;
+      toast('Actualización aplicada', 'ok', `+${r.nuevos} nuevos · ${r.actualizados} actualizados`);
+      go('contactos');
+    } catch (e) { toast('Falló la importación', 'bad', e && e.message); btn.disabled = false; }
+    return;
+  }
+
+  /* ---- ficha ---- */
+  const copyBtn = el('[data-copy]');
+  if (copyBtn) {
+    const k = copyBtn.dataset.copy;
+    if (k === 'speech') copiar($('#speechTxt') ? $('#speechTxt').textContent : '');
+    else { const r = S.settings.respuestas[+k.slice(1)]; if (r) copiar(r.texto); }
+    return;
+  }
+  const act = el('[data-act]');
+  if (act) {
+    const id = S.ui.openContact;
+    if (act.dataset.act === 'guardar') return guardarFicha();
+    if (act.dataset.act === 'contactado') { await guardarFicha(true); return marcarContactado(id); }
+    if (act.dataset.act === 'respondio') return modalRespuesta(id);
+    if (act.dataset.act === 'agendar') return modalReunion(id);
+    if (act.dataset.act === 'cancelar') {
+      const c = S.contacts.get(id);
+      if (c && c.meetingId) { await liberarSlot(c.meetingId); toast('Reunión cancelada', 'warn'); pintarDrawer(); }
+      return;
+    }
+  }
+
+  /* ---- respuesta ---- */
+  if (el('#saveResp')) {
+    const id = S.ui.openContact;
+    const val = ($('input[name="resp"]:checked') || {}).value || 'Otro';
+    const seg = $('#rSeg').value;
+    const c = S.contacts.get(id);
+    const notas = $('#rNotas').value.trim();
+    await patchContact(id, {
+      estado: ESTADO_POR_RESPUESTA[val] || 'RESPONDIÓ', respuesta: val,
+      email: $('#rEmail').value.trim(), telefono: $('#rTel').value.trim(),
+      notas: notas ? ((c.notas ? c.notas + '\n' : '') + notas) : c.notas,
+      proximoSeguimiento: seg ? new Date(seg + 'T09:00:00').getTime() : null,
+      ultimoContacto: Date.now(),
+    }, 'Respondió: ' + val, { tipo: 'respuesta', nota: notas });
+    cerrarModal(); pintarDrawer();
+    toast('Respuesta registrada', 'ok', val);
+    if (val === 'Quiere reunión') modalReunion(id);
+    return;
+  }
+
+  /* ---- reunión ---- */
+  const pick = el('[data-pick]');
+  if (pick) {
+    S.ui.pickSlot = pick.dataset.pick;
+    $$('#mSlots .pill').forEach(p => p.setAttribute('aria-pressed', p === pick));
+    $('#confirmMeet').disabled = false;
+    return;
+  }
+  if (el('#confirmMeet')) {
+    const btn = el('#confirmMeet'); btn.disabled = true;
+    try {
+      await reservarSlot({
+        agendaId: $('#mCal').value, dia: $('#mDia').value, hora: S.ui.pickSlot,
+        contactId: S.ui.openContact, duracion: +$('#mDur').value, notas: $('#mNotas').value.trim(),
+      });
+      cerrarModal(); pintarDrawer(); render();
+      toast('Reunión confirmada', 'ok');
+    } catch (e) { toast(e.message || 'No se pudo agendar', 'bad'); btn.disabled = false; }
+    return;
+  }
+  const slot = el('[data-slot]');
+  if (slot) {
+    const [a, d, h] = slot.dataset.slot.split('|');
+    S.ui.slotPreseleccion = { a, d, h };
+    abrirAgendarDesdeSlot(a, d, h);
+    return;
+  }
+  const meet = el('[data-meeting]');
+  if (meet) { const m = S.meetings.get(meet.dataset.meeting); if (m) abrirContacto(m.contactId); return; }
+
+  /* ---- siguiente contacto ---- */
+  if (el('#siguiente')) { S.ui.saltados = S.ui.saltados || new Set(); modalSiguiente(); return; }
+  const next = el('[data-next]');
+  if (next) {
+    const k = next.dataset.next, id = next.dataset.id || S.ui.nextId;
+    S.ui.saltados = S.ui.saltados || new Set();
+    if (k === 'saltar') S.ui.saltados.add(S.ui.nextId);
+    else if (k === 'contactado') await marcarContactado(id);
+    else if (k === 'nopude') { await patchContact(id, { estado: 'SIN RESPUESTA', intentos: (S.contacts.get(id).intentos || 0) + 1, ultimoContacto: Date.now() }, 'No se pudo contactar', { tipo: 'contacto' }); }
+    cerrarModal(); modalSiguiente();
+    return;
+  }
+
+  /* ---- administración ---- */
+  if (el('#addRep')) { S.equipo.push({ id: uid('u'), nombre: 'Nueva persona', rol: 'COMERCIAL', activo: true }); await saveDoc(DOC.equipo, { items: S.equipo }); render(); return; }
+  const repDel = el('[data-rep-del]');
+  if (repDel) {
+    const i = +repDel.dataset.repDel, u = S.equipo[i];
+    for (const c of listaContactos().filter(c => c.responsable === u.id)) await saveContact({ ...c, responsable: null, estado: c.estado === 'PENDIENTE' ? 'NUEVO' : c.estado });
+    S.equipo.splice(i, 1);
+    await saveDoc(DOC.equipo, { items: S.equipo });
+    if (S.me === u.id) S.me = null;
+    toast('Persona eliminada', 'warn', 'Sus contactos quedaron sin asignar'); render(); return;
+  }
+  if (el('#addCal')) { S.agendas.push({ id: uid('a'), nombre: 'Nueva agenda', bloque: 15, dias: Object.fromEntries(S.settings.dias.map(d => [d.id, { ...DEF_AGENDA_DIA }])), bloqueos: [] }); await saveDoc(DOC.agendas, { items: S.agendas }); render(); return; }
+  const calDel = el('[data-cal-del]');
+  if (calDel) { S.agendas.splice(+calDel.dataset.calDel, 1); await saveDoc(DOC.agendas, { items: S.agendas }); render(); return; }
+  if (el('#redistribuir') || el('#rebalance')) {
+    const todos = listaContactos();
+    const objetivo = el('#rebalance') ? todos.filter(c => !SET_CONTACTADO.has(c.estado)) : todos.filter(c => !c.responsable);
+    if (!objetivo.length) { toast('No hay contactos para repartir', 'warn'); return; }
+    const base = el('#rebalance') ? todos.filter(c => SET_CONTACTADO.has(c.estado)) : todos;
+    const asign = asignarEquilibrado(objetivo, base, S.equipo);
+    let n = 0;
+    for (const c of objetivo) {
+      const rep = asign.get(c.id);
+      if (!rep || rep === c.responsable) continue;
+      const next = { ...c, responsable: rep, estado: c.estado === 'NUEVO' ? 'PENDIENTE' : c.estado };
+      logEvento(next, 'Asignado a ' + repName(rep), { tipo: 'asignacion' });
+      await saveContact(next); n++;
+    }
+    toast('Reparto actualizado', 'ok', n + ' contactos asignados'); render(); return;
+  }
+  if (el('#recalc')) { toast('Recalculando…'); await recalcularTodo(); toast('Scores actualizados', 'ok'); render(); return; }
+});
+
+function abrirAgendarDesdeSlot(a, d, h) {
+  const pend = listaContactos().filter(c => c.estado === 'POR AGENDAR' || SET_RESPONDIO.has(c.estado)).sort(by(c => c.score || 0, 'desc'));
+  $('#layer').innerHTML = `
+  <div class="scrim" data-close-modal></div>
+  <div class="modal" role="dialog" aria-label="Reservar horario">
+    <div class="modal-h"><div><h3>${esc(agendaNombre(a))} · ${esc(diaLabel(d))} ${esc(h)}</h3>
+      <div class="tiny muted">Elige a quién asignar este horario</div></div>
+      <button class="x-btn" data-close-modal>${ico('x', 16)}</button></div>
+    <div class="modal-b">
+      <div class="search-wrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="field" id="slotQ" placeholder="Buscar contacto…"></div>
+      <div id="slotList" style="max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:2px"></div>
+    </div>
+  </div>`;
+  const pintar = () => {
+    const q = norm($('#slotQ').value);
+    const base = q ? listaContactos().filter(c => norm(`${c.nombre} ${c.empresa}`).includes(q)) : pend;
+    $('#slotList').innerHTML = (base.slice(0, 40).map(c => `
+      <button class="row" data-slotpick="${c.id}" style="width:100%;padding:8px 9px;border-radius:9px;text-align:left;gap:9px">
+        <span class="score" style="min-width:22px">${c.score}</span>
+        <span style="flex:1;min-width:0"><span class="trunc" style="display:block;font-weight:650;font-size:13px">${esc(c.nombre)}</span>
+        <span class="tiny muted trunc" style="display:block">${esc(c.empresa)} · ${esc(repName(c.responsable))}</span></span>
+        ${chipEstado(c.estado).replace('chip ', 'chip sm ')}</button>`).join('')
+      || '<div class="empty" style="padding:20px"><p>Sin resultados. Busca por nombre o empresa.</p></div>');
+  };
+  $('#slotQ').addEventListener('input', pintar);
+  pintar();
+  $('#slotList').addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-slotpick]');
+    if (!b) return;
+    try {
+      await reservarSlot({ agendaId: a, dia: d, hora: h, contactId: b.dataset.slotpick, duracion: 15, notas: '' });
+      cerrarModal(); render(); toast('Reunión confirmada', 'ok');
+    } catch (e) { toast(e.message || 'No se pudo agendar', 'bad'); render(); cerrarModal(); }
+  });
+}
+
+/* ------------------------------------------------------------- inputs */
+const guardarSettings = debounce(async () => { S.settings.updatedAt = Date.now(); await saveDoc(DOC.settings, S.settings); toast('Configuración guardada', 'ok'); }, 900);
+const guardarEquipo = debounce(async () => { await saveDoc(DOC.equipo, { items: S.equipo }); }, 700);
+const guardarAgendas = debounce(async () => { await saveDoc(DOC.agendas, { items: S.agendas }); }, 700);
+const buscarDebounced = debounce(() => render(), 220);
+
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id === 'qInput') { S.ui.q = t.value; buscarDebounced(); return; }
+  const set = t.dataset.set;
+  if (set) {
+    const path = set.split('.');
+    let o = S.settings;
+    for (let i = 0; i < path.length - 1; i++) o = o[path[i]];
+    o[path[path.length - 1]] = t.value;
+    guardarSettings(); return;
+  }
+  const rep = t.dataset.rep;
+  if (rep) { const [i, k] = rep.split('.'); S.equipo[+i][k] = t.value; guardarEquipo(); return; }
+  const resp = t.dataset.resp;
+  if (resp) { const [i, k] = resp.split('.'); S.settings.respuestas[+i][k] = t.value; guardarSettings(); return; }
+  const c = t.dataset.cal;
+  if (c) { const [i, k] = c.split('.'); S.agendas[+i][k] = k === 'bloque' ? +t.value : t.value; guardarAgendas(); return; }
+  const cd = t.dataset.cald;
+  if (cd) {
+    const [i, dia, k] = cd.split('.');
+    S.agendas[+i].dias = S.agendas[+i].dias || {};
+    S.agendas[+i].dias[dia] = S.agendas[+i].dias[dia] || { ...DEF_AGENDA_DIA };
+    S.agendas[+i].dias[dia][k] = t.type === 'checkbox' ? t.checked : t.value;
+    guardarAgendas(); return;
+  }
+});
+document.addEventListener('change', async ev => {
+  const t = ev.target;
+  if (t.dataset.setCheck) { S.settings[t.dataset.setCheck] = t.checked; guardarSettings(); return; }
+  if (t.dataset.repActivo != null) { S.equipo[+t.dataset.repActivo].activo = t.checked; guardarEquipo(); render(); return; }
+  if (t.id === 'fResp') { S.ui.fResp = t.value; render(); return; }
+  if (t.id === 'fEstado') { S.ui.fEstado = t.value; render(); return; }
+  if (t.id === 'fSector') { S.ui.fSector = t.value; render(); return; }
+  if (t.id === 'fPrio') { S.ui.fPrio = t.value; render(); return; }
+  if (t.id === 'bulkResp' && t.value) {
+    for (const id of S.ui.sel) { const c = S.contacts.get(id); if (!c) continue; const n = { ...c, responsable: t.value, estado: c.estado === 'NUEVO' ? 'PENDIENTE' : c.estado }; logEvento(n, 'Reasignado a ' + repName(t.value), { tipo: 'asignacion' }); await saveContact(n); }
+    toast('Contactos reasignados', 'ok', S.ui.sel.size + ' actualizados'); S.ui.sel.clear(); render(); return;
+  }
+  if (t.id === 'bulkEstado' && t.value) {
+    for (const id of S.ui.sel) { const c = S.contacts.get(id); if (!c) continue; const n = { ...c, estado: t.value }; logEvento(n, `${c.estado} → ${t.value}`, { tipo: 'estado' }); await saveContact(n); }
+    toast('Estados actualizados', 'ok'); S.ui.sel.clear(); render(); return;
+  }
+  if (t.type === 'file' && t.id === 'fileInput' && t.files[0]) { procesarArchivo(t.files[0]); t.value = ''; return; }
+});
+document.addEventListener('click', ev => {
+  const d = ev.target.closest('[data-dia]');
+  if (d) { S.ui.agendaDia = d.dataset.dia; render(); }
+});
+document.addEventListener('keydown', ev => {
+  if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); if (!$('.spot')) abrirSpotlight(); return; }
+  if (ev.key === 'Escape') { if ($('.modal') || $('.spot')) cerrarModal(); else if ($('.drawer')) cerrarCapas(); }
+});
+/* arrastrar y soltar el Excel */
+document.addEventListener('dragover', ev => { const d = ev.target.closest && ev.target.closest('#drop'); if (d) { ev.preventDefault(); d.classList.add('over'); } });
+document.addEventListener('dragleave', ev => { const d = ev.target.closest && ev.target.closest('#drop'); if (d) d.classList.remove('over'); });
+document.addEventListener('drop', ev => {
+  const d = ev.target.closest && ev.target.closest('#drop');
+  if (!d) return;
+  ev.preventDefault(); d.classList.remove('over');
+  const f = ev.dataTransfer.files[0];
+  if (f) procesarArchivo(f);
+});
+
+/* ==============================================================  ARRANQUE */
+(function init() {
+  try { S.me = localStorage.getItem('lfm_me') || null; } catch (e) { }
+  if (!/Mac|iPhone|iPad/.test(navigator.platform || '')) { const k = $('#kbdHint'); if (k) k.textContent = 'Ctrl K'; }
+  renderNav();
+  initData();
+  initRoom();
+  setInterval(() => { if (S.ready && !$('.modal') && !$('.spot')) renderNav(); }, 60000);
+})();
+</script>
