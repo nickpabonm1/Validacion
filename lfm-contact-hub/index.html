@@ -1967,6 +1967,7 @@ function barraFiltros() {
         <option value="">Prioridad</option>
         ${Object.keys(PRIORIDADES).map(p => `<option value="${p}" ${S.ui.fPrio === p ? 'selected' : ''}>${p}</option>`).join('')}
       </select>
+      <button class="btn" id="nuevoContacto">${ico('plus', 15)} Nuevo contacto</button>
       <button class="btn" data-export="xlsx">${ico('importar', 15)} Exportar</button>
     </div>
     <div class="pillbar">
@@ -2447,7 +2448,8 @@ function pintarDrawer() {
     <div class="drawer-h">
       <div style="min-width:0;flex:1">
         <div class="row" style="gap:7px;margin-bottom:3px">${chipPrio(c.prioridad)}<span class="score">Score ${c.score}</span>
-          ${c.ausenteEnExcel ? '<span class="chip warn sm">No está en el último Excel</span>' : ''}</div>
+          ${c.ausenteEnExcel ? '<span class="chip warn sm">No está en el último Excel</span>' : ''}
+          ${c.editadoManualmente ? '<span class="chip info sm">Editado a mano</span>' : ''}</div>
         <h3 style="font-size:17px">${esc(c.nombre)}</h3>
         <div class="tiny muted">${dashIf(c.cargo)} · ${dashIf(c.empresa)}</div>
       </div>
@@ -2480,6 +2482,29 @@ function pintarDrawer() {
           <div><div class="eyebrow" style="margin-bottom:4px">Ángulo recomendado</div>
             <div class="tiny dim" style="line-height:1.55">${esc(play.angulo)}</div></div>
           <div class="tiny muted" style="border-top:1px solid var(--line);padding-top:8px">Estas oportunidades se infieren del sector y del cargo. No provienen de información verificada de la empresa.</div>
+        </div></div>
+
+      <div class="card"><div class="card-h" style="padding:11px 13px"><h3 style="font-size:13px">Datos del asistente</h3>
+        <span class="card-sub" style="margin-left:auto">origen: ${c.origen === 'manual' ? 'creado a mano' : 'Excel'}</span></div>
+        <div style="padding:11px 13px;display:flex;flex-direction:column;gap:11px">
+          <div class="banner info" style="padding:7px 10px">${ico('warn', 14)}
+            <div>Corrige aquí lo que vino mal del archivo. <b>Se guarda solo</b> al salir del campo, y una importación posterior no lo pisa.</div></div>
+          <div class="form-row two">
+            <div><label class="lbl">Nombre</label><input class="field" data-c="nombre" value="${esc(c.nombre || '')}" placeholder="Nombre completo"></div>
+            <div><label class="lbl">Empresa</label><input class="field" data-c="empresa" value="${esc(c.empresa || '')}" placeholder="Pendiente de validar"></div>
+            <div><label class="lbl">Cargo</label><input class="field" data-c="cargo" value="${esc(c.cargo || '')}" placeholder="Pendiente de validar"></div>
+            <div><label class="lbl">Categoría / sector</label><select class="field" data-c="categoria">
+              ${uniq(Object.keys(SECTORES).concat(norm(c.categoria) ? [norm(c.categoria)] : [])).map(k =>
+                `<option value="${esc(k)}" ${norm(c.categoria) === k ? 'selected' : ''}>${esc(sectorInfo(k).label)}</option>`).join('')}
+            </select></div>
+            <div><label class="lbl">Prioridad</label><select class="field" data-c="prioridadManual">
+              <option value="">Automática (${esc(c.prioridad || 'BAJA')})</option>
+              ${Object.keys(PRIORIDADES).map(pr => `<option value="${pr}" ${c.prioridadManual === pr ? 'selected' : ''}>Fijar en ${pr}</option>`).join('')}
+            </select></div>
+            <div><label class="lbl">Revisión de calidad</label><select class="field" data-c="revisionCalidad">
+              ${['PENDIENTE', 'CORREGIDO', 'VALIDADO'].map(k => `<option value="${k}" ${(c.revisionCalidad || 'PENDIENTE') === k ? 'selected' : ''}>${k.charAt(0) + k.slice(1).toLowerCase()}</option>`).join('')}
+            </select></div>
+          </div>
         </div></div>
 
       <div class="card"><div class="card-h" style="padding:11px 13px"><h3 style="font-size:13px">Datos operativos</h3></div>
@@ -2535,19 +2560,32 @@ function pintarDrawer() {
     </div>
     <div class="drawer-f">
       <button class="btn" data-close>Cerrar</button>
-      <button class="btn primary" style="margin-left:auto" data-act="guardar">${ico('check', 15)} Guardar cambios</button>
+      <span id="savedTag" class="tiny muted" style="align-self:center">Los cambios se guardan solos</span>
+      <button class="btn primary" style="margin-left:auto" data-act="guardar">${ico('check', 15)} Guardar ahora</button>
     </div>
   </aside>`;
   renderPresence();
 }
 
 /* --------------------------------------------------------- guardar ficha */
-async function guardarFicha(silencioso) {
+/**
+ * Guarda la ficha. `silencioso` evita el aviso; `sinRepintar` conserva el foco
+ * mientras se escribe (se refrescan solo las partes que dependen del cambio).
+ */
+async function guardarFicha(silencioso, sinRepintar) {
   const c = S.contacts.get(S.ui.openContact);
   if (!c) return;
   const g = k => { const el = $(`[data-c="${k}"]`); return el ? el.value : null; };
   const next = { ...c };
-  const antesEstado = c.estado, antesResp = c.responsable;
+  const antes = { estado: c.estado, responsable: c.responsable, nombre: c.nombre, empresa: c.empresa, cargo: c.cargo, categoria: c.categoria };
+
+  // datos de origen (corregibles a mano)
+  ['nombre', 'empresa', 'cargo'].forEach(k => { const v = g(k); if (v != null) next[k] = v.replace(/\s+/g, ' ').trim(); });
+  const cat = g('categoria'); if (cat != null) next.categoria = cat;
+  next.revisionCalidad = g('revisionCalidad') || next.revisionCalidad || 'PENDIENTE';
+  next.prioridadManual = g('prioridadManual') || null;
+
+  // datos operativos
   next.responsable = g('responsable') || null;
   next.estado = g('estado') || c.estado;
   next.email = (g('email') || '').trim();
@@ -2556,12 +2594,48 @@ async function guardarFicha(silencioso) {
   next.intentos = Math.max(0, parseInt(g('intentos') || '0', 10) || 0);
   const fecha = g('proximoSeguimiento');
   next.proximoSeguimiento = fecha ? new Date(fecha + 'T09:00:00').getTime() : null;
-  if (next.estado !== antesEstado) logEvento(next, `${antesEstado || 'NUEVO'} → ${next.estado}`, { tipo: 'estado' });
-  if (next.responsable !== antesResp) logEvento(next, `Reasignado a ${repName(next.responsable)}`, { tipo: 'asignacion' });
+
+  // si cambió algo de origen, se recalcula todo lo derivado
+  const cambiosOrigen = ['nombre', 'empresa', 'cargo', 'categoria'].filter(k => String(antes[k] || '') !== String(next[k] || ''));
+  if (cambiosOrigen.length) {
+    next.nombreKey = nameKey(next.nombre);
+    next.empresaKey = normCompany(next.empresa);
+    const peers = listaContactos().filter(x => x.id !== next.id && x.empresaKey === next.empresaKey).length + 1;
+    const sc = scoreContacto(next, peers);
+    Object.assign(next, { score: sc.score, seniority: sc.seniority, casos: sc.casos, breakdown: sc.breakdown, flags: calidadFlags(next) });
+    next.prioridad = next.prioridadManual || sc.prioridad;
+    next.editadoManualmente = true;
+    logEvento(next, 'Datos corregidos: ' + cambiosOrigen.join(', '), { tipo: 'edicion',
+      nota: cambiosOrigen.map(k => `${k}: "${antes[k] || '—'}" → "${next[k] || '—'}"`).join('\n') });
+  } else if (next.prioridadManual !== c.prioridadManual) {
+    next.prioridad = next.prioridadManual || prioridadDe(next.score || 0);
+    logEvento(next, next.prioridadManual ? 'Prioridad fijada en ' + next.prioridadManual : 'Prioridad vuelve a automática', { tipo: 'edicion' });
+  }
+  if (next.estado !== antes.estado) logEvento(next, `${antes.estado || 'NUEVO'} → ${next.estado}`, { tipo: 'estado' });
+  if (next.responsable !== antes.responsable) logEvento(next, `Reasignado a ${repName(next.responsable)}`, { tipo: 'asignacion' });
+
   await saveContact(next);
   if (!silencioso) toast('Cambios guardados', 'ok');
-  pintarDrawer();
+  if (sinRepintar) refrescarCabeceraFicha(next); else pintarDrawer();
+  marcarGuardado();
   render();
+}
+function marcarGuardado() {
+  const t = $('#savedTag');
+  if (!t) return;
+  t.textContent = 'Guardado ' + new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+  t.style.color = 'var(--ok)';
+  clearTimeout(marcarGuardado._t);
+  marcarGuardado._t = setTimeout(() => { t.textContent = 'Los cambios se guardan solos'; t.style.color = ''; }, 4000);
+}
+/** Actualiza score/prioridad/título sin destruir el campo que se está editando. */
+function refrescarCabeceraFicha(c) {
+  const h = $('.drawer-h h3'); if (h) h.textContent = c.nombre || '';
+  const sub = $('.drawer-h .tiny'); if (sub) sub.innerHTML = `${dashIf(c.cargo)} · ${dashIf(c.empresa)}`;
+  const chips = $('.drawer-h .row');
+  if (chips) chips.innerHTML = `${chipPrio(c.prioridad)}<span class="score">Score ${c.score}</span>` +
+    (c.ausenteEnExcel ? '<span class="chip warn sm">No está en el último Excel</span>' : '') +
+    (c.editadoManualmente ? '<span class="chip info sm">Editado a mano</span>' : '');
 }
 
 /* ------------------------------------------------------ modal respuesta */
@@ -2633,6 +2707,64 @@ function modalReunion(id) {
   $('#mCal').onchange = pintar; $('#mDia').onchange = pintar;
   pintar();
 }
+/* -------------------------------------------------- modal nuevo contacto */
+function modalNuevo() {
+  $('#layer').insertAdjacentHTML('beforeend', `
+  <div class="scrim" data-close-modal></div>
+  <div class="modal" role="dialog" aria-label="Nuevo contacto">
+    <div class="modal-h"><h3>Nuevo contacto</h3><button class="x-btn" data-close-modal>${ico('x', 16)}</button></div>
+    <div class="modal-b">
+      <div class="banner info" style="padding:7px 10px">${ico('warn', 14)}
+        <div>Los contactos creados aquí <b>no se borran</b> al importar un Excel nuevo: quedan marcados como creados a mano.</div></div>
+      <div class="form-row two">
+        <div><label class="lbl">Nombre *</label><input class="field" id="nNombre" placeholder="Nombre y apellido"></div>
+        <div><label class="lbl">Empresa</label><input class="field" id="nEmpresa" placeholder="Empresa"></div>
+        <div><label class="lbl">Cargo</label><input class="field" id="nCargo" placeholder="Cargo"></div>
+        <div><label class="lbl">Categoría / sector</label><select class="field" id="nCat">
+          ${Object.keys(SECTORES).map(k => `<option value="${esc(k)}" ${k === 'OTRO' ? 'selected' : ''}>${esc(SECTORES[k].label)}</option>`).join('')}
+        </select></div>
+        <div><label class="lbl">Responsable</label><select class="field" id="nResp">
+          <option value="">Sin asignar</option>
+          ${S.equipo.filter(u => u.activo !== false).map(u => `<option value="${u.id}" ${u.id === S.me ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}
+        </select></div>
+        <div><label class="lbl">Correo</label><input class="field" id="nEmail" type="email" placeholder="Opcional"></div>
+        <div><label class="lbl">Teléfono</label><input class="field" id="nTel" placeholder="Opcional"></div>
+      </div>
+      <div><label class="lbl">Notas</label><textarea class="field" id="nNotas" placeholder="Dónde lo conociste, contexto…"></textarea></div>
+    </div>
+    <div class="modal-f"><button class="btn" data-close-modal>Cancelar</button>
+      <button class="btn primary" id="saveNuevo">Crear contacto</button></div>
+  </div>`);
+  setTimeout(() => { const el = $('#nNombre'); if (el) el.focus(); }, 30);
+}
+async function crearContacto() {
+  const nombre = $('#nNombre').value.trim();
+  if (!nombre) { toast('El nombre es obligatorio', 'warn'); $('#nNombre').focus(); return; }
+  const ahora = Date.now();
+  const c = {
+    id: uid('c'), nombre, empresa: $('#nEmpresa').value.trim(), cargo: $('#nCargo').value.trim(),
+    categoria: $('#nCat').value, encargadoExcel: '', jueves: '', viernes: '',
+    responsable: $('#nResp').value || null, estado: $('#nResp').value ? 'PENDIENTE' : 'NUEVO',
+    intentos: 0, ultimoContacto: null, respuesta: '',
+    email: $('#nEmail').value.trim(), telefono: $('#nTel').value.trim(), notas: $('#nNotas').value.trim(),
+    proximoSeguimiento: null, meetingId: null, revisionCalidad: 'VALIDADO', prioridadManual: null,
+    timeline: [], origen: 'manual', creado: ahora, updatedAt: ahora,
+  };
+  c.nombreKey = nameKey(c.nombre);
+  c.empresaKey = normCompany(c.empresa);
+  const peers = listaContactos().filter(x => x.empresaKey && x.empresaKey === c.empresaKey).length + 1;
+  const sc = scoreContacto(c, peers);
+  Object.assign(c, { score: sc.score, prioridad: sc.prioridad, seniority: sc.seniority, casos: sc.casos, breakdown: sc.breakdown, flags: calidadFlags(c) });
+  logEvento(c, 'Contacto creado a mano', { tipo: 'edicion' });
+  if (c.responsable) logEvento(c, 'Asignado a ' + repName(c.responsable), { tipo: 'asignacion' });
+  await saveContact(c);
+  cerrarModal();
+  toast('Contacto creado', 'ok', `${c.nombre} · score ${c.score}`);
+  broadcast(`${(meUser() || {}).nombre || 'Alguien'} agregó a ${c.nombre}`, 'ok', c.empresa || '');
+  render();
+  abrirContacto(c.id);
+}
+
 /* ------------------------------------------------------ modal siguiente */
 function modalSiguiente() {
   const pend = listaContactos().filter(c => c.responsable === S.me && !esContactado(c) && !(S.ui.saltados || new Set()).has(c.id))
@@ -2904,6 +3036,8 @@ document.addEventListener('click', async ev => {
   if (meet) { const m = S.meetings.get(meet.dataset.meeting); if (m) abrirContacto(m.contactId); return; }
 
   /* ---- siguiente contacto ---- */
+  if (el('#nuevoContacto')) { modalNuevo(); return; }
+  if (el('#saveNuevo')) { const b = el('#saveNuevo'); b.disabled = true; await crearContacto().catch(e => toast('No se pudo crear', 'bad', e && e.message)); if (b) b.disabled = false; return; }
   if (el('#siguiente')) { S.ui.saltados = S.ui.saltados || new Set(); modalSiguiente(); return; }
   const next = el('[data-next]');
   if (next) {
@@ -3020,6 +3154,11 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', async ev => {
   const t = ev.target;
+  if (t.dataset && t.dataset.c != null && S.ui.openContact) {
+    const derivado = ['nombre', 'empresa', 'cargo', 'categoria', 'prioridadManual'].includes(t.dataset.c);
+    await guardarFicha(true, !derivado ? true : false);
+    return;
+  }
   if (t.dataset.setCheck) { S.settings[t.dataset.setCheck] = t.checked; guardarSettings(); return; }
   if (t.dataset.repActivo != null) { S.equipo[+t.dataset.repActivo].activo = t.checked; guardarEquipo(); render(); return; }
   if (t.id === 'fResp') { S.ui.fResp = t.value; render(); return; }

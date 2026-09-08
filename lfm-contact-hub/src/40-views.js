@@ -399,6 +399,7 @@ function barraFiltros() {
         <option value="">Prioridad</option>
         ${Object.keys(PRIORIDADES).map(p => `<option value="${p}" ${S.ui.fPrio === p ? 'selected' : ''}>${p}</option>`).join('')}
       </select>
+      <button class="btn" id="nuevoContacto">${ico('plus', 15)} Nuevo contacto</button>
       <button class="btn" data-export="xlsx">${ico('importar', 15)} Exportar</button>
     </div>
     <div class="pillbar">
