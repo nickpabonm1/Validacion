@@ -59,13 +59,42 @@
 - Cabeceras de seguridad (Helmet): CSP restrictiva, `X-Content-Type-Options`,
   `Referrer-Policy`, HSTS en producción.
 - CORS restringido al origen del frontend configurado.
-- Rate limiting en `/api/auth/login` y `/api/webhooks/fad`.
+- Rate limiting en los endpoints públicos/sensibles: `/api/auth/login`,
+  `/api/auth/bootstrap/admin`, `/api/auth/forgot-password`, `/api/auth/reset-password`,
+  `/api/webhooks/fad`, el webhook de NAAT-CHECK, y las rutas públicas de Web SDK (enlaces
+  compartidos y la API externa de validaciones).
 - Validación estricta de entrada con Zod en cada ruta (`safeParse`, 400 con detalle no
   sensible en caso de error).
 - Ningún dato biométrico real se genera ni se simula; el módulo de "guardar paso" solo reenvía
   payloads ya cifrados que el llamador provee explícitamente.
 - Los seeds de demostración no contienen nombres, correos, teléfonos, documentos ni
   `validationId` reales — son datos ficticios marcados `DEMO`.
+
+## Auditoría de dependencias (`npm audit`)
+
+- Todas las vulnerabilidades con parche compatible (sin salto de versión mayor) están
+  aplicadas: `body-parser`, `proxy-addr` (incluye el CVE crítico de *IP spoofing* vía
+  direcciones IPv6 mapeadas a IPv4 — relevante porque `rate-limit` y la auditoría usan
+  `req.ip`), `qs`, `cross-spawn` y `shell-quote` (estas dos últimas solo en dependencias de
+  desarrollo — `eslint`/`concurrently` —, nunca se ejecutan en producción). Fijadas también
+  en `overrides` de `package.json` para que una reinstalación futura sin `package-lock.json`
+  no regrese a una versión sin parchear.
+- `POST /api/auth/bootstrap/admin` ahora comparte el mismo `rate-limit` que `/login` — antes
+  era el único endpoint mutante de `auth.routes.ts` sin límite de intentos.
+- Pendientes, documentados aquí a propósito en vez de aplicarse a ciegas (requieren su propio
+  ciclo de prueba dedicado, cada uno es un salto de versión mayor con cambios de API):
+  - **zod** (`3.x` → `4.x`): GHSA-mrhx-c7xc-m3w5, agotamiento de memoria al validar
+    colecciones con restricciones de tamaño muy grandes — zod se usa en *todas* las rutas de
+    este backend para validar el body de la petición, así que es explotable por un cliente
+    no autenticado. Zod 4 cambia la API en varios puntos (no es un simple `npm install`).
+  - **nodemailer** (`9.x` → `10.x`): varias denegaciones de servicio (ReDoS) en
+    `addressparser` al parsear direcciones de correo malformadas — alcanzable si un
+    atacante controla el nombre/correo de un cliente que termina en un envío de correo.
+  - **react-router-dom** (`6.x` → `7.x`): *open redirect* vía backslash en `<Link>`/
+    `useNavigate` — esta consola no construye enlaces de navegación interna a partir de
+    entrada de usuario, así que el impacto real es bajo, pero sigue pendiente.
+  - **vite**/**vitest** (`5.x`→`8.x`/`2.x`→`5.x`): solo herramientas de build/test, nunca se
+    despliegan — riesgo nulo en producción, prioridad baja.
 
 ## Limitaciones conocidas / riesgos pendientes
 

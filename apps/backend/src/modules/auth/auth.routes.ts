@@ -52,7 +52,7 @@ authRouter.get("/bootstrap/status", async (_req, res, next) => {
 });
 
 /** Crea el primer usuario ADMIN. Solo funciona si todavía no existe ningún usuario. */
-authRouter.post("/bootstrap/admin", async (req, res, next) => {
+authRouter.post("/bootstrap/admin", loginLimiter, async (req, res, next) => {
   try {
     const total = await countUsers();
     if (total > 0) {
