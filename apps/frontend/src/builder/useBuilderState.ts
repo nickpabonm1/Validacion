@@ -34,7 +34,7 @@ function renumber(steps: BuilderConfig["steps"], orderedKeys: string[]): Builder
   return next;
 }
 
-function reducer(state: BuilderConfig, action: Action): BuilderConfig {
+function reduceConfig(state: BuilderConfig, action: Action): BuilderConfig {
   switch (action.type) {
     case "LOAD_CONFIG":
       return action.config;
@@ -92,8 +92,23 @@ function reducer(state: BuilderConfig, action: Action): BuilderConfig {
   }
 }
 
+/** Los pasos visibles deben quedar numerados 1..N consecutivos; los deshabilitados quedan al
+ * final pero siguen siendo editables. Se aplica después de CADA acción (ver `builderReducer`)
+ * para que nunca quede un estado con huecos o duplicados — por ejemplo, al cargar una plantilla
+ * externa con `order` repetido o fuera de secuencia. */
+export function normalizeStepOrder(steps: BuilderConfig["steps"]): BuilderConfig["steps"] {
+  const keys = sortedStepKeys(steps);
+  return renumber(steps, [...keys.filter((key) => steps[key]!.show), ...keys.filter((key) => !steps[key]!.show)]);
+}
+
+export function builderReducer(state: BuilderConfig, action: Action): BuilderConfig {
+  const next = reduceConfig(state, action);
+  if (next === state) return state;
+  return { ...next, steps: normalizeStepOrder(next.steps) };
+}
+
 export function useBuilderState(initial?: BuilderConfig) {
-  const [config, dispatch] = useReducer(reducer, initial ?? emptyBuilderConfig());
+  const [config, dispatch] = useReducer(builderReducer, initial ?? emptyBuilderConfig());
 
   return {
     config,

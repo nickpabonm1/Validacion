@@ -27,5 +27,6 @@ export * from "./admin/client.schema";
 export * from "./admin/execution-email.schema";
 export * from "./admin/database-connection.schema";
 export * from "./admin/naat-check.schema";
+export * from "./admin/brand-texts.schema";
 
 export * as fixtures from "./fixtures";

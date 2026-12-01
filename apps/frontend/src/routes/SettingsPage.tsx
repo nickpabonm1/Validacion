@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useSystemSettings, useUpsertSetting, useDeleteSetting } from "../features/settings/useSystemSettings";
+import { useAuth } from "../lib/auth-context";
+import { BrandTextsEditor } from "../components/layout/BrandTextsEditor";
 import { PageHeader, EmptyState, Skeleton } from "../components/ui/misc";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -15,6 +17,7 @@ export function SettingsPage() {
   const upsertSetting = useUpsertSetting();
   const deleteSetting = useDeleteSetting();
   const { notify } = useToast();
+  const { user } = useAuth();
 
   const [open, setOpen] = useState(false);
   const [key, setKey] = useState("");
@@ -73,6 +76,8 @@ export function SettingsPage() {
           </Dialog>
         }
       />
+
+      <BrandTextsEditor clientId={user?.clientId || undefined} />
 
       <h2 className="mb-3 text-sm font-semibold">Parámetros generales</h2>
       {isLoading ? (

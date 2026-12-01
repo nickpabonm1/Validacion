@@ -17,6 +17,7 @@ import { webhooksPublicRouter, webhooksRouter } from "./modules/webhooks/webhook
 import { responseViewsRouter } from "./modules/response-views/response-views.routes";
 import { auditRouter } from "./modules/audit/audit.routes";
 import { settingsRouter } from "./modules/settings/settings.routes";
+import { brandTextsRouter } from "./modules/settings/brand-texts.routes";
 import { mediaProxyRouter } from "./modules/media-proxy/media-proxy.routes";
 import { websdkConfigRouter } from "./modules/websdk/websdk-config.routes";
 import { websdkTemplateRouter } from "./modules/websdk/websdk-template.routes";
@@ -89,6 +90,7 @@ export function createApp(): express.Express {
   app.use("/api/response-views", responseViewsRouter);
   app.use("/api/audit", auditRouter);
   app.use("/api/settings", settingsRouter);
+  app.use("/api/brand-texts", brandTextsRouter);
   app.use("/api/media-proxy", mediaProxyRouter);
   app.use("/api/websdk-share/links", websdkShareRouter);
   // Público (sin cookie de sesión): el cliente final abre el enlace compartido en su propio

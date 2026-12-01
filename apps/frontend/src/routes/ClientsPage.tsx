@@ -11,6 +11,7 @@ import {
   useTestClientDatabaseConnection,
   useDeleteClient,
 } from "../features/clients/useClients";
+import { BrandTextsEditor } from "../components/layout/BrandTextsEditor";
 import { PageHeader, EmptyState, Skeleton } from "../components/ui/misc";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -158,6 +159,7 @@ function BrandingDialog({ client, open, onOpenChange }: { client: ClientDto; ope
             marca propia, también se hereda a ellos.
           </p>
         </div>
+        <BrandTextsEditor key={client.id} clientId={client.id} />
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
